@@ -1,0 +1,65 @@
+
+<div class="auth-container">
+  <div class="auth-card">
+    <h1>Create Account</h1>
+    <p class="subtitle">Join our Event Management System</p>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+      <label for="fullName">Full Name</label>
+      <input id="fullName" type="text" formControlName="fullName"
+             placeholder="Enter your full name">
+
+      <small *ngIf="registerForm.controls.fullName.touched &&
+                    registerForm.controls.fullName.invalid">
+        Enter a name containing at least 3 characters.
+      </small>
+
+      <label for="email">Email</label>
+      <input id="email" type="email" formControlName="email"
+             placeholder="Enter your email">
+
+      <small *ngIf="registerForm.controls.email.touched &&
+                    registerForm.controls.email.invalid">
+        Enter a valid email address.
+      </small>
+
+      <label for="password">Password</label>
+      <input id="password" type="password" formControlName="password"
+             placeholder="At least 8 characters">
+
+      <small *ngIf="registerForm.controls.password.touched &&
+                    registerForm.controls.password.invalid">
+        Password must contain at least 8 characters.
+      </small>
+
+      <label for="confirmPassword">Confirm Password</label>
+      <input id="confirmPassword" type="password"
+             formControlName="confirmPassword"
+             placeholder="Confirm your password">
+             <small *ngIf="registerForm.controls.confirmPassword.touched &&
+              registerForm.controls.confirmPassword.invalid">
+  Please confirm your password.
+</small>
+
+      <label for="role">Account Type</label>
+      <select id="role" formControlName="role">
+        <option value="Attendee">Attendee</option>
+        <option value="Organizer">Organizer</option>
+      </select>
+
+      <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+      <p class="success" *ngIf="successMessage">{{ successMessage }}</p>
+
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Creating account...' : 'Sign Up' }}
+      </button>
+    </form>
+
+    <p class="footer-text">
+      Already have an account?
+      <a routerLink="/login">Log in</a>
+    </p>
+  </div>
+</div>
+

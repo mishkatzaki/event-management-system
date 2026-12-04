@@ -1,0 +1,37 @@
+
+<div class="profile-container">
+  <div class="profile-card">
+    <h1>My Profile</h1>
+
+    <div class="user-info" *ngIf="authService.currentUser() as user">
+      <p><strong>Account ID:</strong> {{ user.id }}</p>
+      <p><strong>Role:</strong> {{ user.role }}</p>
+    </div>
+
+    <form [formGroup]="profileForm" (ngSubmit)="onUpdate()">
+
+      <label for="fullName">Full Name</label>
+      <input id="fullName" type="text" formControlName="fullName">
+
+      <small *ngIf="profileForm.controls.fullName.touched &&
+                    profileForm.controls.fullName.invalid">
+        Enter a name containing at least 3 characters.
+      </small>
+
+      <label for="email">Email</label>
+      <input id="email" type="email" formControlName="email">
+
+      <small *ngIf="profileForm.controls.email.touched &&
+                    profileForm.controls.email.invalid">
+        Enter a valid email address.
+      </small>
+
+      <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+      <p class="success" *ngIf="successMessage">{{ successMessage }}</p>
+
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Saving...' : 'Save Changes' }}
+      </button>
+    </form>
+  </div>
+</div>

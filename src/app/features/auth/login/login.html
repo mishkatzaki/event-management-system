@@ -1,0 +1,39 @@
+
+<div class="auth-container">
+  <div class="auth-card">
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Log in to your account</p>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+      <label for="email">Email</label>
+      <input id="email" type="email" formControlName="email"
+             placeholder="Enter your email">
+
+      <small *ngIf="loginForm.controls.email.touched &&
+                    loginForm.controls.email.invalid">
+        Enter a valid email address.
+      </small>
+
+      <label for="password">Password</label>
+      <input id="password" type="password" formControlName="password"
+             placeholder="Enter your password">
+
+      <small *ngIf="loginForm.controls.password.touched &&
+                    loginForm.controls.password.invalid">
+        Password is required.
+      </small>
+
+      <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Logging in...' : 'Log In' }}
+      </button>
+    </form>
+
+    <p class="footer-text">
+      Don't have an account?
+      <a routerLink="/register">Sign up</a>
+    </p>
+  </div>
+</div>
