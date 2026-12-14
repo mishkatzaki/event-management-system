@@ -7,6 +7,7 @@ import { authGuard } from './core/guard/auth.guard';
 import { organizerGuard } from './core/guard/organizer.guard';
 import { EventDiscovery } from './features/events/event-discovery/event-discovery';
 import { EventDetail } from './features/events/event-detail/event-detail';
+import { bookingGuard } from './core/guard/booking.guard';
 
 export const routes: Routes = [
   {
@@ -35,6 +36,24 @@ export const routes: Routes = [
   {
     path: 'events',
     component: EventDiscovery
+  },
+  {
+    path: 'events/:id/book',
+    loadComponent: () => import('./features/bookings/ticket-registration').then(module => module.TicketRegistration),
+    canActivate: [bookingGuard],
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange'
+  },
+  {
+    path: 'bookings',
+    loadComponent: () => import('./features/bookings/my-bookings').then(module => module.MyBookings),
+    canActivate: [bookingGuard],
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange'
+  },
+  {
+    path: 'bookings/:id',
+    loadComponent: () => import('./features/bookings/booking-confirmation').then(module => module.BookingConfirmation),
+    canActivate: [bookingGuard],
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange'
   },
   {
     path: 'events/:id',

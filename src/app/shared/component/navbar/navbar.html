@@ -1,21 +1,25 @@
-
-<nav class="navbar">
-  <a class="brand" routerLink="/events">Eventline</a>
-
+<nav class="navbar" aria-label="Main navigation">
+  <a class="brand" routerLink="/events" [queryParams]="demo() ? {demo: '1'} : {}" aria-label="Eventline">
+    <span class="brand-icon" aria-hidden="true">E</span><span>Eventline</span>
+  </a>
   <div class="nav-links">
-    <a routerLink="/events">Discover</a>
-    <ng-container *ngIf="authService.currentUser() as user; else guestLinks">
-      <span class="welcome">Hello, {{ user.fullName }}</span>
-      <a routerLink="/profile">My Profile</a>
-      @if (user.role === 'Organizer') {
-        <a routerLink="/my-events">My Events</a>
-      }
-      <button type="button" (click)="onLogout()">Logout</button>
-    </ng-container>
-
-    <ng-template #guestLinks>
-      <a routerLink="/login">Login</a>
-      <a routerLink="/register">Register</a>
-    </ng-template>
+    <a routerLink="/events" [queryParams]="demo() ? {demo: '1'} : {}" routerLinkActive="active" ariaCurrentWhenActive="page">Discover</a>
+    <a routerLink="/bookings" [queryParams]="demo() ? {demo: '1'} : {}" routerLinkActive="active" ariaCurrentWhenActive="page" title="View your event bookings">My tickets</a>
+    <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">Profile</a>
+    @if (authService.currentUser()?.role === 'Organizer') {
+      <a routerLink="/my-events" routerLinkActive="active" ariaCurrentWhenActive="page">My Events</a>
+    }
+  </div>
+  <div class="account-links">
+    @if (demo()) {
+      <button class="role-badge" type="button" (click)="exitDemo()" title="Exit demo and return to Discover">Attendee demo <span aria-hidden="true">×</span></button>
+    } @else if (authService.currentUser(); as user) {
+      <span class="role-badge">{{ user.role }}</span>
+      <button class="account-action" type="button" (click)="onLogout()">Logout</button>
+    } @else {
+      <a class="account-action" routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Login</a>
+      <a class="account-action" routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page">Register</a>
+      <button class="role-badge" type="button" (click)="startDemo()">Attendee demo</button>
+    }
   </div>
 </nav>

@@ -34,7 +34,7 @@ describe('App', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.brand')?.textContent?.trim()).toBe('Eventline');
+    expect(compiled.querySelector('.brand')?.getAttribute('aria-label')).toBe('Eventline');
     expect(compiled.querySelector('.nav-links a')?.textContent).toContain('Discover');
   });
 });

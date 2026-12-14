@@ -49,7 +49,7 @@
           <p class="event-category">{{ event.category }}</p>
           <h3>{{ event.title }}</h3>
           <p class="event-meta">{{ event.date | date:'d MMM y' }} · {{ event.startTime }} · {{ event.location }}</p>
-          <div class="event-footer"><strong>{{ event.price === 0 ? 'Free' : 'EGP ' + event.price }}</strong><a class="view-event" [routerLink]="['/events', event.id]" [attr.aria-label]="'View event: ' + event.title">View event</a></div>
+          <div class="event-footer"><strong>{{ event.price === 0 ? 'Free' : 'EGP ' + event.price }}</strong><a class="view-event" [routerLink]="['/events', event.id]" queryParamsHandling="preserve" [attr.aria-label]="'View event: ' + event.title">View event</a></div>
         </div>
       </article>
     </div>

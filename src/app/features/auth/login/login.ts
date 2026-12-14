@@ -2,7 +2,7 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/service/auth.service';
 
 @Component({
@@ -16,6 +16,7 @@ export class Login {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   errorMessage = '';
   loading = false;
@@ -38,7 +39,9 @@ export class Login {
     this.authService.login(this.loginForm.getRawValue()).subscribe({
       next: () => {
         this.loading = false;
-        this.router.navigate(['/profile']);
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        const safeReturnUrl = returnUrl && /^\/(bookings(?:\/[^/?#]+)?|events\/[^/?#]+\/book)(?:\?[^#]*)?$/.test(returnUrl);
+        this.router.navigateByUrl(safeReturnUrl ? returnUrl : '/profile');
       },
       error: (error) => {
         this.errorMessage =
