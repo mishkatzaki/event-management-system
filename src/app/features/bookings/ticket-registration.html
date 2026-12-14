@@ -1,0 +1,34 @@
+<main class="booking-page">
+  <a class="back-link" [routerLink]="['/events', event()?.id || '']" queryParamsHandling="preserve">← Back to event</a>
+  @if (demo()) { <p class="demo-note" role="status">Demo booking · saved in this browser only. No payment is taken.</p> }
+  @if (loading()) { <p role="status">Loading event…</p> }
+  @else if (event(); as event) {
+    <h1>Register for event</h1>
+    <p class="subtitle">{{ event.title }}</p>
+    <form class="booking-grid" [formGroup]="form" (ngSubmit)="confirm()">
+      <section class="panel selection">
+        <h2>Ticket selection</h2>
+        <label for="ticket-type">Ticket type</label>
+        <select id="ticket-type" formControlName="ticketTypeId" [attr.aria-invalid]="form.controls.ticketTypeId.invalid">
+          @for (option of options(); track option.id) { <option [value]="option.id">{{ option.label }}</option> }
+        </select>
+        <label for="attendee-email">Attendee email</label>
+        <input id="attendee-email" type="email" autocomplete="email" placeholder="you@example.com" formControlName="attendeeEmail"
+          maxlength="254" aria-describedby="email-error" [attr.aria-invalid]="form.controls.attendeeEmail.touched && form.controls.attendeeEmail.invalid">
+        @if (form.controls.attendeeEmail.touched && form.controls.attendeeEmail.invalid) {
+          <small class="error" id="email-error">Enter a valid email address.</small>
+        }
+      </section>
+      <aside class="panel summary">
+        <h2>Order summary</h2>
+        <p>{{ selected()?.label?.split(' - ')?.[0] }} × {{ selected()?.quantity }}</p>
+        <strong class="total">{{ total() === 0 ? 'Free' : (total() | currency:event.currency:'code':'1.0-0') }}</strong>
+        <p class="payment-note">Simulated checkout. No payment is taken.</p>
+        @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+        <button class="primary" type="submit" [disabled]="saving()">{{ saving() ? 'Confirming…' : 'Confirm booking' }}</button>
+      </aside>
+    </form>
+  } @else {
+    <section class="panel empty"><h1>{{ error() ? 'Unable to load event' : 'Event not found' }}</h1><p>{{ error() || 'This event is no longer available.' }}</p><a class="secondary" routerLink="/events" queryParamsHandling="preserve">Back to Discover</a></section>
+  }
+</main>

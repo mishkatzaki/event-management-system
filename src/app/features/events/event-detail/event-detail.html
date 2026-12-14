@@ -1,7 +1,7 @@
 <main class="detail-page">
-  <a class="back-link" routerLink="/events">← Back to Discover</a>
+  <a class="back-link" routerLink="/events" queryParamsHandling="preserve">← Back to Discover</a>
   <section class="detail-loading" *ngIf="loading()"><div></div><div></div></section>
-  <section class="not-found" *ngIf="!loading() && !event()"><h1>Event not found</h1><a routerLink="/events">Return to events</a></section>
+  <section class="not-found" *ngIf="!loading() && !event()"><h1>Event not found</h1><a routerLink="/events" queryParamsHandling="preserve">Return to events</a></section>
 
   <article class="detail-shell" *ngIf="!loading() && event() as event">
     <div class="detail-main">
@@ -16,7 +16,8 @@
       <h2>Event information</h2>
       <dl><dt>When</dt><dd>{{ event.date | date:'d MMM y' }} · {{ event.startTime }}</dd><dt>Where</dt><dd>{{ event.location }}</dd></dl>
       <strong class="price">{{ event.price === 0 ? 'Free' : (event.price | currency:event.currency:'symbol':'1.0-0') }}</strong>
-      <a routerLink="/register" class="register-button">Register</a>
+      <a [routerLink]="['/events', event.id, 'book']" queryParamsHandling="preserve" class="register-button">Register</a>
+      <a class="demo-link" [routerLink]="['/events', event.id, 'book']" [queryParams]="{demo: '1'}">Try a demo booking</a>
     </aside>
   </article>
 </main>

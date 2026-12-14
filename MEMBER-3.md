@@ -22,7 +22,7 @@ Only a network failure loads sample data. HTTP errors such as 403, 404 or 500 ar
 
 Reactive Forms validate search length and date order. Search, category, start date and end date work together. Components use data binding, directives, DatePipe and a shared injected service. Unknown event links show an unavailable-event message.
 
-The View event link follows the Figma button style: light blue background, blue text and rounded corners. Event photos are displayed on the cards and detail page. The Register link currently opens Member 1's account registration page; event booking belongs to Member 4.
+The View event link follows the Figma button style: light blue background, blue text and rounded corners. Event photos are displayed on the cards and detail page. The Register link now opens Member 4's event booking page, with a separate explicit demo booking link.
 
 ## Run and check
 
