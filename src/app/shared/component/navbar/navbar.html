@@ -6,6 +6,9 @@
     <ng-container *ngIf="authService.currentUser() as user; else guestLinks">
       <span class="welcome">Hello, {{ user.fullName }}</span>
       <a routerLink="/profile">My Profile</a>
+      @if (user.role === 'Organizer') {
+        <a routerLink="/my-events">My Events</a>
+      }
       <button type="button" (click)="onLogout()">Logout</button>
     </ng-container>
 
