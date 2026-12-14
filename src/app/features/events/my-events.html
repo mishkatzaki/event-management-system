@@ -1,0 +1,96 @@
+<main class="events">
+  <header class="row">
+    <h1>My Events</h1>
+    @if (!editorOpen()) {
+      <button type="button" [disabled]="loading() || !!listError() || busy()" (click)="openEditor()">
+        Create Event
+      </button>
+    }
+  </header>
+
+  @if (status()) {
+    <p role="status">{{ status() }}</p>
+  }
+
+  @if (editorOpen()) {
+    <form class="card" [formGroup]="form" (ngSubmit)="save()">
+      <h2>{{ editingId() ? 'Edit Event' : 'Create Event' }}</h2>
+      <fieldset [disabled]="busy()">
+        <label for="event-title">Title</label>
+        <input id="event-title" formControlName="title" required maxlength="120">
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <small>Enter a title of up to 120 characters.</small>
+        }
+
+        <label for="event-description">Description</label>
+        <textarea id="event-description" formControlName="description" required maxlength="2000" rows="4"></textarea>
+        @if (form.controls.description.touched && form.controls.description.invalid) {
+          <small>Enter a description of up to 2,000 characters.</small>
+        }
+
+        <label for="event-category">Category</label>
+        <input id="event-category" formControlName="category" required maxlength="80">
+        @if (form.controls.category.touched && form.controls.category.invalid) {
+          <small>Enter a category of up to 80 characters.</small>
+        }
+
+        <label for="event-location">Location</label>
+        <input id="event-location" formControlName="location" required maxlength="160">
+        @if (form.controls.location.touched && form.controls.location.invalid) {
+          <small>Enter a location of up to 160 characters.</small>
+        }
+
+        <label for="event-start">Start date and time (local)</label>
+        <input id="event-start" type="datetime-local" formControlName="startsAt" required>
+        @if (form.controls.startsAt.touched && form.controls.startsAt.invalid) {
+          <small>Enter a start date and time.</small>
+        }
+
+        @if (error()) {
+          <p role="alert">{{ error() }}</p>
+        }
+        <div class="actions">
+          <button type="submit">{{ busy() ? 'Saving…' : 'Save Event' }}</button>
+          <button class="secondary" type="button" (click)="editorOpen.set(false); error.set('')">Cancel</button>
+        </div>
+      </fieldset>
+    </form>
+  }
+
+  @if (loading()) {
+    <p role="status">Loading events…</p>
+  } @else if (listError()) {
+    <p role="alert">{{ listError() }}</p>
+    <button type="button" (click)="load()">Retry</button>
+  } @else if (events().length === 0 && !editorOpen()) {
+    <p>You haven’t created any events yet.</p>
+  }
+
+  @for (event of events(); track event.id) {
+    <article class="card">
+      <h2>{{ event.title }}</h2>
+      <p>{{ event.category }} · {{ event.location }}</p>
+      <p><time [attr.datetime]="event.startsAt">{{ event.startsAt | date:'medium' }}</time></p>
+      <p class="description">{{ event.description }}</p>
+      @if (!editorOpen()) {
+        @if (pendingDelete() === event.id) {
+          <p>Delete {{ event.title }}?</p>
+          @if (error()) {
+            <p role="alert">{{ error() }}</p>
+          }
+          <div class="actions">
+            <button class="danger" type="button" [disabled]="busy()" (click)="remove(event)">
+              {{ busy() ? 'Deleting…' : 'Confirm Delete' }}
+            </button>
+            <button class="secondary" type="button" [disabled]="busy()" (click)="pendingDelete.set(null)">Cancel</button>
+          </div>
+        } @else {
+          <div class="actions">
+            <button class="secondary" type="button" [disabled]="busy()" (click)="openEditor(event)">Edit</button>
+            <button class="danger" type="button" [disabled]="busy()" (click)="confirmDelete(event)">Delete</button>
+          </div>
+        }
+      }
+    </article>
+  }
+</main>
