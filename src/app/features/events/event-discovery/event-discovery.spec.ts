@@ -1,0 +1,32 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { EventDiscovery } from './event-discovery';
+import { EventService } from '../../../core/service/event.service';
+
+describe('Event discovery filters', () => {
+  const base = { description: '', location: 'Cairo', startTime: '5:00 PM', price: 0, currency: 'EGP', organizer: 'Eventline' };
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: EventService, useValue: { getEvents: () => of([
+      { ...base, id: 'one', title: 'Design Workshop', category: 'Workshop', date: '2027-01-14' },
+      { ...base, id: 'two', title: 'Music night', category: 'Music', date: '2027-01-28' }
+    ]) } }] });
+  });
+
+  it('combines name, category and inclusive date filters and resets them', () => {
+    const page = TestBed.createComponent(EventDiscovery).componentInstance;
+    page.filtersForm.setValue({ query: 'DESIGN', category: 'Workshop', fromDate: '2027-01-14', toDate: '2027-01-14' });
+    expect(page.filteredEvents().map(event => event.id)).toEqual(['one']);
+    page.filtersForm.controls.category.setValue('Music');
+    expect(page.filteredEvents()).toEqual([]);
+    page.clearFilters();
+    expect(page.filteredEvents().length).toBe(2);
+  });
+
+  it('rejects a reversed date range', () => {
+    const page = TestBed.createComponent(EventDiscovery).componentInstance;
+    page.filtersForm.patchValue({ fromDate: '2027-02-01', toDate: '2027-01-01' });
+    expect(page.filtersForm.hasError('invalidDateRange')).toBe(true);
+    expect(page.filteredEvents()).toEqual([]);
+  });
+});

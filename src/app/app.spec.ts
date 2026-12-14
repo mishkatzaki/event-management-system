@@ -1,23 +1,40 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { App } from './app';
+import { routes } from './app.routes';
+import { AuthService } from './core/service/auth.service';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [
+        provideRouter(routes),
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: () => null,
+            loadCurrentUser: () => of(null)
+          }
+        }
+      ]
     }).compileComponents();
   });
 
-  it('should create the app', () => {
+  it('creates the application shell', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('shows the Eventline brand and event discovery link', () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
+    fixture.detectChanges();
+
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, event-management-system');
+    expect(compiled.querySelector('.brand')?.textContent?.trim()).toBe('Eventline');
+    expect(compiled.querySelector('.nav-links a')?.textContent).toContain('Discover');
   });
 });
