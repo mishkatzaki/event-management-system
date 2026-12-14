@@ -1,0 +1,61 @@
+<main class="discover-page">
+  <section class="page-heading">
+    <h1>Discover events</h1>
+    <p>Find something worth going out for.</p>
+  </section>
+
+  <form class="filter-bar" [formGroup]="filtersForm" aria-label="Filter events">
+    <div class="filter-toolbar">
+      <strong>Explore all events</strong>
+      <div class="category-buttons" aria-label="Quick category filters">
+        <button type="button" [class.active]="filtersForm.controls.category.value === 'All'" [attr.aria-pressed]="filtersForm.controls.category.value === 'All'" (click)="filtersForm.controls.category.setValue('All')">All events</button>
+        <select class="category-select" formControlName="category" aria-label="Event category" [class.active]="filtersForm.controls.category.value !== 'All'">
+          <option value="All">Choose category</option>
+          <option *ngFor="let category of categories()" [value]="category">{{ category === 'Workshop' ? 'Workshops' : category }}</option>
+        </select>
+        <span class="result-count" role="status">{{ filteredEvents().length }} result{{ filteredEvents().length === 1 ? '' : 's' }}</span>
+      </div>
+    </div>
+    <details class="search-options">
+      <summary>Search and date filters</summary>
+      <div class="search-fields">
+        <label>Search<input type="search" formControlName="query" placeholder="Search by event name" autocomplete="off" /></label>
+        <label>From<input type="date" formControlName="fromDate" /></label>
+        <label>To<input type="date" formControlName="toDate" /></label>
+        <button type="button" class="clear-button" (click)="clearFilters()">Clear filters</button>
+      </div>
+      <p class="filter-error" *ngIf="filtersForm.controls.query.hasError('maxlength')" role="alert">Search is too long.</p>
+      <p class="filter-error" *ngIf="filtersForm.hasError('invalidDateRange')" role="alert">The end date must be on or after the start date.</p>
+    </details>
+  </form>
+
+  <section class="events-section">
+    <div class="section-header">
+      <div>
+        <h2>{{ filtersForm.controls.category.value === 'All' ? 'Upcoming in Cairo' : filtersForm.controls.category.value + ' events' }}</h2>
+      </div>
+      <span class="section-rule"></span>
+    </div>
+
+    <p class="error-banner" *ngIf="errorMessage()" role="alert">{{ errorMessage() }}</p>
+    <div class="loading-grid" *ngIf="loading()"><div class="loading-card" *ngFor="let item of [1,2,3]"></div></div>
+
+    <div class="event-grid" *ngIf="!loading() && filteredEvents().length">
+      <article class="event-card" *ngFor="let event of filteredEvents(); trackBy: trackEvent">
+        <div class="event-image" [class.workshop]="event.category === 'Workshop'" [class.meetup]="event.category === 'Meetup'" [class.music]="event.category === 'Music'">
+          <img *ngIf="event.imageUrl" [src]="event.imageUrl" [alt]="event.title" loading="lazy" (error)="hideImage($event)" />
+        </div>
+        <div class="event-content">
+          <p class="event-category">{{ event.category }}</p>
+          <h3>{{ event.title }}</h3>
+          <p class="event-meta">{{ event.date | date:'d MMM y' }} · {{ event.startTime }} · {{ event.location }}</p>
+          <div class="event-footer"><strong>{{ event.price === 0 ? 'Free' : 'EGP ' + event.price }}</strong><a class="view-event" [routerLink]="['/events', event.id]" [attr.aria-label]="'View event: ' + event.title">View event</a></div>
+        </div>
+      </article>
+    </div>
+
+    <section class="empty-state" *ngIf="!loading() && !filteredEvents().length && !errorMessage()">
+      <h3>No events found</h3><p>Try another name or category.</p><button type="button" (click)="clearFilters()">Show all events</button>
+    </section>
+  </section>
+</main>

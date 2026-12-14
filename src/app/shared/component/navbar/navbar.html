@@ -1,8 +1,9 @@
 
 <nav class="navbar">
-  <a class="brand" routerLink="/">Event Management</a>
+  <a class="brand" routerLink="/events">Eventline</a>
 
   <div class="nav-links">
+    <a routerLink="/events">Discover</a>
     <ng-container *ngIf="authService.currentUser() as user; else guestLinks">
       <span class="welcome">Hello, {{ user.fullName }}</span>
       <a routerLink="/profile">My Profile</a>
