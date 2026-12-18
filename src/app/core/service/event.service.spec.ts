@@ -21,32 +21,32 @@ describe('Public event discovery API', () => {
       expect(events[0].date).toBe('2027-01-14');
       expect(events[0].startTime).toBeTruthy();
     });
-    http.expectOne('http://localhost:3000/api/events').flush({ events: [record] });
+    http.expectOne('/api/events').flush({ events: [record] });
   });
 
   it('keeps an empty response empty', () => {
     service.getEvents().subscribe(events => expect(events).toEqual([]));
-    http.expectOne('http://localhost:3000/api/events').flush([]);
+    http.expectOne('/api/events').flush([]);
     http.expectNone('/data/events.json');
   });
 
   it('loads sample data only when the API cannot be reached', () => {
     service.getEvents().subscribe(events => expect(events).toEqual([]));
-    http.expectOne('http://localhost:3000/api/events').error(new ProgressEvent('error'));
+    http.expectOne('/api/events').error(new ProgressEvent('error'));
     http.expectOne('/data/events.json').flush([]);
   });
 
   it('preserves HTTP errors instead of substituting demo events', () => {
     service.getEvents().subscribe({ next: () => { throw new Error('Unexpected success'); }, error: error => expect(error.status).toBe(500) });
-    http.expectOne('http://localhost:3000/api/events').flush({}, { status: 500, statusText: 'Server error' });
+    http.expectOne('/api/events').flush({}, { status: 500, statusText: 'Server error' });
     http.expectNone('/data/events.json');
   });
 
   it('unwraps an individual event and does not hide a missing API event', () => {
     service.getEvent('one').subscribe(event => expect(event?.id).toBe('one'));
-    http.expectOne('http://localhost:3000/api/events/one').flush({ event: record });
+    http.expectOne('/api/events/one').flush({ event: record });
     service.getEvent('missing').subscribe({ error: error => expect(error.status).toBe(404) });
-    http.expectOne('http://localhost:3000/api/events/missing').flush({}, { status: 404, statusText: 'Not found' });
+    http.expectOne('/api/events/missing').flush({}, { status: 404, statusText: 'Not found' });
     http.expectNone('/data/events.json');
   });
 });

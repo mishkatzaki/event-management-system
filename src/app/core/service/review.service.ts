@@ -12,7 +12,7 @@ export class ReviewService {
   private readonly http = inject(HttpClient);
   private readonly bookings = inject(BookingService);
 
-  private readonly url = 'http://localhost:3000/api/reviews';
+ private readonly url = '/api/reviews';
   private readonly demoKey = 'eventline.demo.reviews.v1';
 
   // Display reviews for an event
