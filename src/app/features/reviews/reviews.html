@@ -1,0 +1,143 @@
+<main class="reviews-page">
+  <header class="page-header">
+    <h1>Reviews & Feedback</h1>
+    <p>Share your experience and help others discover great events.</p>
+  </header>
+
+  @if (demo()) {
+    <p class="demo-note">Demo mode · Reviews are saved in this browser only.</p>
+  }
+
+  @if (message()) {
+    <p class="success-message" role="status">{{ message() }}</p>
+  }
+
+  @if (error()) {
+    <p class="error-message" role="alert">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p role="status">Loading your bookings and reviews...</p>
+  } @else {
+    <section class="reviews-list">
+      @for (booking of bookings(); track booking.id) {
+        <article class="review-card">
+          <div class="event-info">
+            <h2>{{ booking.event.title }}</h2>
+
+            <p>{{ booking.event.date | date:'d MMM y' }} · {{ booking.event.startTime }}</p>
+
+            <span class="booking-status">CONFIRMED</span>
+
+            <div class="event-rating">
+              <strong>Average rating:</strong>
+
+              @if (eventRatings()[booking.event.id]) {
+                <span>★ {{ eventRatings()[booking.event.id] }} / 5</span>
+              } @else {
+                <span>No ratings yet</span>
+              }
+            </div>
+          </div>
+
+          @if (hasEnded(booking)) {
+            @if (reviewForBooking(booking.id); as review) {
+              <div class="existing-review">
+                <h3>Your review</h3>
+
+                <div class="stars">
+                  {{ '★'.repeat(review.rating) }}{{ '☆'.repeat(5 - review.rating) }}
+                </div>
+
+                <p>{{ review.comment }}</p>
+
+                <p class="review-date">
+                  Last updated: {{ review.updatedAt | date:'d MMM y' }}
+                </p>
+
+                <div class="review-actions">
+                  <button
+                    type="button"
+                    class="secondary-button"
+                    (click)="openForm(booking, review)">
+                    Edit review
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-button"
+                    (click)="deleteReview(review)">
+                    Delete review
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <button
+                type="button"
+                class="primary-button"
+                (click)="openForm(booking)">
+                Write a review
+              </button>
+            }
+          } @else {
+            <p class="pending-message">
+              You can review this event after it has finished.
+            </p>
+          }
+
+          @if (activeBookingId() === booking.id) {
+            <form class="review-form" (ngSubmit)="save(booking)">
+              <h3>{{ editingReviewId() ? 'Edit your review' : 'Write your review' }}</h3>
+
+              <label for="rating-{{ booking.id }}">Your rating</label>
+
+              <select
+                id="rating-{{ booking.id }}"
+                [ngModel]="draftRating()"
+                (ngModelChange)="draftRating.set($event)"
+                name="rating">
+                <option [ngValue]="5">5 - Excellent</option>
+                <option [ngValue]="4">4 - Very good</option>
+                <option [ngValue]="3">3 - Good</option>
+                <option [ngValue]="2">2 - Fair</option>
+                <option [ngValue]="1">1 - Poor</option>
+              </select>
+
+              <label for="comment-{{ booking.id }}">Your feedback</label>
+
+              <textarea
+                id="comment-{{ booking.id }}"
+                [ngModel]="draftComment()"
+                (ngModelChange)="draftComment.set($event)"
+                name="comment"
+                rows="5"
+                maxlength="1000"
+                placeholder="Tell us about your experience..."
+                required>
+              </textarea>
+
+              <div class="form-actions">
+                <button type="submit" class="primary-button">
+                  {{ editingReviewId() ? 'Update review' : 'Publish review' }}
+                </button>
+
+                <button
+                  type="button"
+                  class="secondary-button"
+                  (click)="cancelForm()">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          }
+        </article>
+      } @empty {
+        <div class="empty-state">
+          <h2>No bookings found</h2>
+          <p>Book an event first. After attending it, you can share your review here.</p>
+          <a routerLink="/events">Discover events</a>
+        </div>
+      }
+    </section>
+  }
+</main>
