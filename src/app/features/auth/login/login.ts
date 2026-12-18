@@ -21,33 +21,47 @@ export class Login {
   errorMessage = '';
   loading = false;
 
+  successMessage =
+    this.route.snapshot.queryParamMap.get('registered') === '1'
+      ? 'Account created successfully. You can now log in.'
+      : '';
+
   loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required]
   });
 
-  onSubmit(): void {
-    this.errorMessage = '';
 
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      return;
-    }
+onSubmit(): void {
+  this.errorMessage = '';
+  this.successMessage = '';
 
-    this.loading = true;
-
-    this.authService.login(this.loginForm.getRawValue()).subscribe({
-      next: () => {
-        this.loading = false;
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-        const safeReturnUrl = returnUrl && /^\/(bookings(?:\/[^/?#]+)?|events\/[^/?#]+\/book)(?:\?[^#]*)?$/.test(returnUrl);
-        this.router.navigateByUrl(safeReturnUrl ? returnUrl : '/profile');
-      },
-      error: (error) => {
-        this.errorMessage =
-          error.error?.message || 'Invalid email or password.';
-        this.loading = false;
-      }
-    });
+  if (this.loginForm.invalid) {
+    this.loginForm.markAllAsTouched();
+    return;
   }
+
+  this.loading = true;
+
+  this.authService.login(this.loginForm.getRawValue()).subscribe({
+    next: () => {
+      this.loading = false;
+
+      const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+
+      const safeReturnUrl = returnUrl &&
+        /^\/(bookings(?:\/[^/?#]+)?|events\/[^/?#]+\/book)(?:\?[^#]*)?$/.test(returnUrl);
+
+      this.router.navigateByUrl(
+        safeReturnUrl ? returnUrl : '/profile'
+      );
+    },
+    error: (error) => {
+      this.loading = false;
+      this.errorMessage =
+        error.error?.message || 'Invalid email or password.';
+    }
+  });
+}
+
 }
