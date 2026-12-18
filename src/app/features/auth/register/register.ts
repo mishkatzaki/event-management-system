@@ -57,7 +57,9 @@ export class Register {
       next: () => {
         this.successMessage = 'Account created successfully. Please log in.';
         this.loading = false;
-        this.router.navigate(['/login']);
+       this.router.navigate(['/login'], {
+  queryParams: { registered: '1' }
+});
       },
       error: (error) => {
         this.errorMessage =

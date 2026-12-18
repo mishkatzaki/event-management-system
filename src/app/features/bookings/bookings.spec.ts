@@ -13,7 +13,7 @@ import { MyBookings } from './my-bookings';
 import { Login } from '../auth/login/login';
 
 describe('Member 4 booking flow', () => {
-  const api = 'http://localhost:3000/api';
+  const api = '/api';
   const user = { id: 'attendee-1', fullName: 'Test Attendee', email: 'test@example.com', role: 'Attendee' };
   const event: EventItem = { id: 'event-1', title: 'Design Futures Workshop', description: 'Workshop',
     category: 'Workshop', date: '2027-01-14', startTime: '5:00 PM', location: 'Cairo',

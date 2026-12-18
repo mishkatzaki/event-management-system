@@ -6,7 +6,7 @@ import { EventInput, EventItem, ManagedEvent } from '../../models/event.model';
 @Injectable({ providedIn: 'root' })
 export class EventService {
   private readonly http = inject(HttpClient);
-  private readonly url = 'http://localhost:3000/api/events';
+  private readonly url = '/api/events';
   private readonly options = { withCredentials: true };
 
   getEvents(): Observable<EventItem[]> {

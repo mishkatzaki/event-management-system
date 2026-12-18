@@ -24,6 +24,10 @@
         Password is required.
       </small>
 
+<p class="success" *ngIf="successMessage">
+  {{ successMessage }}
+</p>
+
       <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
 
       <button type="submit" [disabled]="loading">
