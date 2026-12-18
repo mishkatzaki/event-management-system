@@ -9,7 +9,7 @@ import { EventService } from './event.service';
 export class BookingService {
   private readonly http = inject(HttpClient);
   private readonly events = inject(EventService);
-  private readonly url = 'http://localhost:3000/api/bookings';
+private readonly url = '/api/bookings';
   private readonly options = { withCredentials: true };
   private readonly demoKey = 'eventline.demo.bookings.v1';
 
