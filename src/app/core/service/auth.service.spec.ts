@@ -11,7 +11,7 @@ describe('AuthService', () => {
   let service: AuthService;
   let http: HttpTestingController;
 
-  const apiUrl = 'http' + '://' + 'localhost:3000/api';
+  const apiUrl = '/api';
 
   const testUser: User = {
     id: 'user-1',

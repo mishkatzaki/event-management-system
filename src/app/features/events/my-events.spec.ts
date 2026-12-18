@@ -7,7 +7,7 @@ import { routes } from '../../app.routes';
 import { MyEvents } from './my-events';
 
 describe('My Events', () => {
-  const api = 'http://localhost:3000/api';
+  const api = '/api';
   const organizer = { id: 'owner', fullName: 'Test User', email: 'test@example.com', role: 'Organizer' };
   const event = {
     id: 'event-1',
