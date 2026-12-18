@@ -1,5 +1,5 @@
 
-require('dotenv').config();
+require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
 
 const express = require('express');
 const session = require('express-session');
@@ -41,6 +41,9 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/users', require('./routes/user.routes'));
+app.use('/api/events', require('./routes/event.routes'));
+app.use('/api/bookings', require('./routes/booking.routes'));
+app.use('/api/reviews', require('./routes/review.routes'));
 
 app.use((error, req, res, next) => {
   console.error(error);
