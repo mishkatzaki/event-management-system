@@ -3,19 +3,19 @@
     <h1>Reviews & Feedback</h1>
     <p>Share your experience and help others discover great events.</p>
   </header>
-  @if (message()) {
-    <p class="success-message" role="status">{{ message() }}</p>
+  @if (message | async) {
+    <p class="success-message" role="status">{{ message | async }}</p>
   }
 
-  @if (error()) {
-    <p class="error-message" role="alert">{{ error() }}</p>
+  @if (error | async) {
+    <p class="error-message" role="alert">{{ error | async }}</p>
   }
 
-  @if (loading()) {
+  @if (loading | async) {
     <p role="status">Loading your bookings and reviews...</p>
   } @else {
     <section class="reviews-list">
-      @for (booking of bookings(); track booking.id) {
+      @for (booking of bookings | async; track booking.id) {
         <article class="review-card">
           <div class="event-info">
             <h2>{{ booking.event.title }}</h2>
@@ -27,8 +27,8 @@
             <div class="event-rating">
               <strong>Average rating:</strong>
 
-              @if (eventRatings()[booking.event.id]) {
-                <span>★ {{ eventRatings()[booking.event.id] }} / 5</span>
+              @if ((eventRatings | async)?.[booking.event.id]) {
+                <span>★ {{ (eventRatings | async)?.[booking.event.id] }} / 5</span>
               } @else {
                 <span>No ratings yet</span>
               }
@@ -83,9 +83,9 @@
             </p>
           }
 
-          @if (activeBookingId() === booking.id) {
+          @if ((activeBookingId | async) === booking.id) {
             <form class="review-form" [formGroup]="form" (ngSubmit)="save(booking)">
-              <h3>{{ editingReviewId() ? 'Edit your review' : 'Write your review' }}</h3>
+              <h3>{{ (editingReviewId | async) ? 'Edit your review' : 'Write your review' }}</h3>
 
               <label for="rating-{{ booking.id }}">Your rating</label>
 
@@ -118,7 +118,7 @@
 
               <div class="form-actions">
                 <button type="submit" class="primary-button">
-                  {{ editingReviewId() ? 'Update review' : 'Publish review' }}
+                  {{ (editingReviewId | async) ? 'Update review' : 'Publish review' }}
                 </button>
 
                 <button

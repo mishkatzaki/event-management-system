@@ -1,6 +1,6 @@
 <main class="booking-page confirmation-page">
-  @if (loading()) { <p role="status">Loading booking…</p> }
-  @else if (booking(); as booking) {
+  @if (loading | async) { <p role="status">Loading booking…</p> }
+  @else if (booking | async; as booking) {
     <article class="panel confirmation">
       <span class="status">CONFIRMED</span>
       <h1>You’re booked!</h1>

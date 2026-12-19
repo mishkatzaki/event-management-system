@@ -2,15 +2,15 @@
   <h1>Network</h1>
   <p>Connect with organizers and attendees from your events. Emails are shared after both sides connect.</p>
 
-  @if (error()) {
-    <p class="error" role="alert">{{ error() }}</p>
+  @if (error | async) {
+    <p class="error" role="alert">{{ error | async }}</p>
   }
 
-  @if (loading()) {
+  @if (loading | async) {
     <p role="status">Loading people…</p>
   } @else {
     <div class="people">
-      @for (person of people(); track person.id) {
+      @for (person of people | async; track person.id) {
         <mat-card appearance="outlined">
           <mat-card-header>
             <mat-card-title>{{ person.fullName }}</mat-card-title>

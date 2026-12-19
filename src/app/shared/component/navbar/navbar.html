@@ -1,60 +1,27 @@
-<nav class="navbar" aria-label="Main navigation">
-  <a class="brand" routerLink="/events" aria-label="Eventline">
-    <span class="brand-icon" aria-hidden="true">E</span><span>Eventline</span>
-  </a>
-  <div class="nav-links">
-    <a
-      routerLink="/events"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      >Discover</a
-    >
-    <a
-      routerLink="/dashboard"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      >Dashboard</a
-    >
-    <a
-      routerLink="/bookings"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      title="View your event bookings"
-      >My tickets</a
-    >
-    <a
-      routerLink="/reviews"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      >Reviews</a
-    >
-    <a routerLink="/network" routerLinkActive="active" ariaCurrentWhenActive="page">Network</a>
-    <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">Profile</a>
-    @if (authService.currentUser()?.role === 'Organizer') {
-      <a routerLink="/my-events" routerLinkActive="active" ariaCurrentWhenActive="page"
-        >My Events</a
-      >
-    }
-  </div>
-  <div class="account-links">
-    @if (authService.currentUser(); as user) {
-      <span class="role-badge">{{ user.role }}</span>
-      <button class="account-action" type="button" (click)="onLogout()">Logout</button>
-    } @else {
-      <a
-        class="account-action"
-        routerLink="/login"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        >Login</a
-      >
-      <a
-        class="account-action"
-        routerLink="/register"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        >Register</a
-      >
-    }
-  </div>
+<nav aria-label="Main navigation">
+  <mat-toolbar class="navbar">
+    <a class="brand" routerLink="/events" aria-label="Eventline">
+      <span class="brand-icon" aria-hidden="true">E</span><span>Eventline</span>
+    </a>
+    <div class="nav-links">
+      <a mat-button routerLink="/events" routerLinkActive="active" ariaCurrentWhenActive="page">Discover</a>
+      <a mat-button routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">Dashboard</a>
+      <a mat-button routerLink="/bookings" routerLinkActive="active" ariaCurrentWhenActive="page">My tickets</a>
+      <a mat-button routerLink="/reviews" routerLinkActive="active" ariaCurrentWhenActive="page">Reviews</a>
+      <a mat-button routerLink="/network" routerLinkActive="active" ariaCurrentWhenActive="page">Network</a>
+      <a mat-button routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">Profile</a>
+      @if ((authService.currentUser | async)?.role === 'Organizer') {
+        <a mat-button routerLink="/my-events" routerLinkActive="active" ariaCurrentWhenActive="page">My Events</a>
+      }
+    </div>
+    <div class="account-links">
+      @if (authService.currentUser | async; as user) {
+        <span class="role-badge">{{ user.role }}</span>
+        <button mat-button type="button" (click)="onLogout()">Logout</button>
+      } @else {
+        <a mat-button routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Login</a>
+        <a mat-button routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page">Register</a>
+      }
+    </div>
+  </mat-toolbar>
 </nav>

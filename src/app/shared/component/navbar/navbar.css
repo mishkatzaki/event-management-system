@@ -1,28 +1,21 @@
-.navbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; min-height: 72px; padding: 12px 40px; background: #101c32; color: #fff; }
-.navbar a { text-decoration: none; color: inherit; }
-.brand { display: inline-flex; align-items: center; gap: 12px; justify-self: start; font-size: 18px; font-weight: 700; }
+.navbar {
+  --mat-toolbar-container-background-color: #101c32;
+  --mat-toolbar-container-text-color: #fff;
+  --mat-button-text-container-shape: 8px;
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; height: auto; min-height: 72px; padding: 12px 40px;
+}
+.brand { display: inline-flex; align-items: center; gap: 12px; justify-self: start; color: inherit; font-size: 18px; font-weight: 700; text-decoration: none; }
 .brand-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: #aec3ff; color: #142238; font-size: 22px; }
-.nav-links, .account-links { display: flex; align-items: center; gap: 12px; }
-.nav-links a { padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; text-align: center; white-space: nowrap; }
-.nav-links a:hover, .account-action:hover { background: #243654; }
-.nav-links a.active { background: #324d79; }
-.account-links { justify-self: end; gap: 10px; }
-.role-badge { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 148px; padding: 11px 18px; border: 0; border-radius: 8px; background: #263752; color: #fff; font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; }
-.account-action { cursor: pointer; }
-.account-action { padding: 10px 12px; border: 0; border-radius: 7px; background: transparent; color: #fff; font: inherit; font-size: 12px; }
-.account-action.active { background: #324d79; }
+.nav-links, .account-links { display: flex; align-items: center; gap: 8px; }
+.account-links { justify-self: end; }
+.active { background: #324d79; }
+.role-badge { padding: 8px 14px; border-radius: 8px; background: #263752; font-size: 12px; font-weight: 700; line-height: normal; }
 a:focus-visible, button:focus-visible { outline: 3px solid #aec3ff; outline-offset: 3px; }
 @media (max-width: 1100px) {
   .navbar { gap: 16px; padding: 12px 24px; }
-  .nav-links { gap: 4px; }
-  .nav-links a { padding: 11px 12px; }
-  .role-badge { min-width: auto; }
+  .nav-links { gap: 0; }
 }
-@media (max-width: 800px) {
-  .navbar { grid-template-columns: auto 1fr; gap: 14px; padding: 16px 18px; }
-  .account-links { flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 900px) {
+  .navbar { grid-template-columns: auto 1fr; gap: 12px; padding: 16px 18px; }
   .nav-links { grid-row: 2; grid-column: 1 / -1; justify-content: center; flex-wrap: wrap; }
-  .nav-links a { flex: 1; }
-  .brand { gap: 8px; font-size: 16px; }
-  .brand-icon { width: 30px; height: 30px; font-size: 20px; }
 }

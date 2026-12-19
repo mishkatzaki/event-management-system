@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { BookingService } from '../../core/service/booking.service';
 import { Booking } from '../../models/booking.model';
 
@@ -11,26 +12,25 @@ import { Booking } from '../../models/booking.model';
   styleUrl: './bookings.css'
 })
 export class MyBookings {
-  private readonly service = inject(BookingService);
-  readonly bookings = signal<Booking[]>([]);
-  readonly loading = signal(false);
-  readonly error = signal('');
+  readonly bookings = new BehaviorSubject<Booking[]>([]);
+  readonly loading = new BehaviorSubject(false);
+  readonly error = new BehaviorSubject('');
 
-  constructor() {
+  constructor(private service: BookingService) {
     this.load();
   }
 
   load(): void {
-    this.loading.set(true);
-    this.error.set('');
+    this.loading.next(true);
+    this.error.next('');
     this.service.listMine().subscribe({
       next: bookings => {
-        this.bookings.set(bookings);
-        this.loading.set(false);
+        this.bookings.next(bookings);
+        this.loading.next(false);
       },
       error: () => {
-        this.error.set('Bookings could not be loaded. Please try again.');
-        this.loading.set(false);
+        this.error.next('Bookings could not be loaded. Please try again.');
+        this.loading.next(false);
       }
     });
   }

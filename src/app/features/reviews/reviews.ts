@@ -1,9 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin, map } from 'rxjs';
+import { BehaviorSubject, forkJoin, map } from 'rxjs';
 import { Booking } from '../../models/booking.model';
 import { hasEnded } from '../../models/event.model';
 import { Review } from '../../models/review.model';
@@ -17,49 +16,44 @@ import { ReviewService } from '../../core/service/review.service';
   styleUrl: './reviews.css',
 })
 export class Reviews {
-  private readonly bookingService = inject(BookingService);
-  private readonly reviewService = inject(ReviewService);
-  private readonly destroyRef = inject(DestroyRef);
-
   readonly hasEnded = hasEnded;
-  readonly bookings = signal<Booking[]>([]);
-  readonly reviews = signal<Review[]>([]);
-  readonly eventRatings = signal<Record<string, number>>({});
-  readonly loading = signal(false);
-  readonly error = signal('');
-  readonly message = signal('');
+  readonly bookings = new BehaviorSubject<Booking[]>([]);
+  readonly reviews = new BehaviorSubject<Review[]>([]);
+  readonly eventRatings = new BehaviorSubject<Record<string, number>>({});
+  readonly loading = new BehaviorSubject(false);
+  readonly error = new BehaviorSubject('');
+  readonly message = new BehaviorSubject('');
 
-  readonly activeBookingId = signal('');
-  readonly editingReviewId = signal('');
-  readonly form = inject(FormBuilder).nonNullable.group({
-    rating: [5, [Validators.required, Validators.min(1), Validators.max(5)]],
-    comment: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(1000)]],
-    suggestions: ['', Validators.maxLength(1000)],
+  readonly activeBookingId = new BehaviorSubject('');
+  readonly editingReviewId = new BehaviorSubject('');
+  readonly form = new FormGroup({
+    rating: new FormControl(5, { nonNullable: true, validators: [Validators.required, Validators.min(1), Validators.max(5)] }),
+    comment: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(1000)] }),
+    suggestions: new FormControl('', { nonNullable: true, validators: Validators.maxLength(1000) }),
   });
 
-  constructor() {
+  constructor(private bookingService: BookingService, private reviewService: ReviewService) {
     this.load();
   }
 
   load(): void {
-    this.loading.set(true);
-    this.error.set('');
+    this.loading.next(true);
+    this.error.next('');
 
     forkJoin({
       bookings: this.bookingService.listMine(),
       reviews: this.reviewService.getMyReviews(),
     })
-      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
-          this.bookings.set(result.bookings);
-          this.reviews.set(result.reviews);
-          this.loading.set(false);
+          this.bookings.next(result.bookings);
+          this.reviews.next(result.reviews);
+          this.loading.next(false);
           this.loadRatings(result.bookings);
         },
         error: () => {
-          this.error.set('Could not load reviews.');
-          this.loading.set(false);
+          this.error.next('Could not load reviews.');
+          this.loading.next(false);
         },
       });
   }
@@ -68,7 +62,7 @@ export class Reviews {
     const ids = [...new Set(bookings.map((b) => b.event.id))];
 
     if (!ids.length) {
-      this.eventRatings.set({});
+      this.eventRatings.next({});
       return;
     }
 
@@ -76,36 +70,27 @@ export class Reviews {
       ids.map((id) =>
         this.reviewService
           .getAverageRating(id)
-          .pipe(map((rating) => ({ id, rating }))),
+          .pipe(map((rating) => [id, rating] as const)),
       ),
     )
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((results) => {
-        const ratings: Record<string, number> = {};
-
-        results.forEach((item) => {
-          ratings[item.id] = item.rating;
-        });
-
-        this.eventRatings.set(ratings);
-      });
+      .subscribe((ratings) => this.eventRatings.next(Object.fromEntries(ratings)));
   }
 
   reviewForBooking(bookingId: string): Review | undefined {
-    return this.reviews().find((r) => r.bookingId === bookingId);
+    return this.reviews.value.find((r) => r.bookingId === bookingId);
   }
 
   openForm(booking: Booking, review?: Review): void {
-    this.activeBookingId.set(booking.id);
-    this.editingReviewId.set(review?.id ?? '');
+    this.activeBookingId.next(booking.id);
+    this.editingReviewId.next(review?.id ?? '');
     this.form.reset({ rating: review?.rating ?? 5, comment: review?.comment ?? '', suggestions: review?.suggestions ?? '' });
-    this.message.set('');
-    this.error.set('');
+    this.message.next('');
+    this.error.next('');
   }
 
   cancelForm(): void {
-    this.activeBookingId.set('');
-    this.editingReviewId.set('');
+    this.activeBookingId.next('');
+    this.editingReviewId.next('');
     this.form.reset();
   }
 
@@ -114,17 +99,17 @@ export class Reviews {
     if (this.form.invalid) return;
 
     const input = { eventId: booking.event.id, bookingId: booking.id, ...this.form.getRawValue() };
-    const reviewId = this.editingReviewId();
+    const reviewId = this.editingReviewId.value;
     const request$ = reviewId ? this.reviewService.update(reviewId, input) : this.reviewService.create(input);
 
-    request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    request$.subscribe({
       next: () => {
         this.cancelForm();
-        this.message.set('Your review was saved successfully.');
+        this.message.next('Your review was saved successfully.');
         this.load();
       },
       error: (err) => {
-        this.error.set(err.error?.message || 'Could not save review.');
+        this.error.next(err.error?.message || 'Could not save review.');
       },
     });
   }
@@ -136,14 +121,13 @@ export class Reviews {
 
     this.reviewService
       .delete(review.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.message.set('Review deleted successfully.');
+          this.message.next('Review deleted successfully.');
           this.load();
         },
         error: (err) => {
-          this.error.set(err.error?.message || 'Could not delete review.');
+          this.error.next(err.error?.message || 'Could not delete review.');
         },
       });
   }

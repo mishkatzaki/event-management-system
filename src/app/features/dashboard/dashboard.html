@@ -1,33 +1,33 @@
 <main class="booking-page">
   <h1>My dashboard</h1>
   <p class="subtitle">Your events, tickets and notifications.</p>
-  @if (loading()) {
+  @if (loading | async) {
     <p role="status">Loading dashboard…</p>
-  } @else if (error()) {
+  } @else if (error | async) {
     <section class="panel empty">
-      <p class="error" role="alert">{{ error() }}</p>
+      <p class="error" role="alert">{{ error | async }}</p>
       <button class="secondary" type="button" (click)="load()">Try again</button>
     </section>
   } @else {
     <section class="panel">
       <h2>Notifications</h2>
       <ul class="notifications">
-        @for (update of updates(); track $index) {
+        @for (update of updates | async; track $index) {
           <li><a [routerLink]="['/events', update.eventId]">{{ update.eventTitle }}</a> update: {{ update.text }}</li>
         }
         @for (notification of notifications(); track $index) {
           <li>{{ notification }}</li>
         }
-        @for (promotion of promotions(); track promotion.id) {
+        @for (promotion of promotions | async; track promotion.id) {
           <li><a [routerLink]="['/events', promotion.eventId]" [queryParams]="{ campaign: promotion.id }">{{ promotion.subject }}</a>: {{ promotion.message }}</li>
         }
-        @if (!updates().length && !notifications().length && !promotions().length) {
+        @if (!(updates | async)?.length && !notifications().length && !(promotions | async)?.length) {
           <li>No notifications.</li>
         }
       </ul>
     </section>
 
-    @if (bookings().length) {
+    @if ((bookings | async)?.length) {
       <section>
         <h2>Upcoming events and digital tickets</h2>
         <div class="tickets">
@@ -47,7 +47,7 @@
 
       <section>
         <h2>Registered events</h2>
-        @for (booking of bookings(); track booking.id) {
+        @for (booking of bookings | async; track booking.id) {
           <article class="panel booking-row">
             <div>
               <h3><a [routerLink]="['/events', booking.event.id]">{{ booking.event.title }}</a></h3>

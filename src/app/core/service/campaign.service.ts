@@ -1,12 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { CampaignInput, CampaignResult, CampaignStats, Promotion } from '../../models/campaign.model';
 
 @Injectable({ providedIn: 'root' })
 export class CampaignService {
-  private readonly http = inject(HttpClient);
   private readonly url = '/api/campaigns';
+
+  constructor(private http: HttpClient) {}
 
   send(input: CampaignInput): Observable<CampaignResult> {
     return this.http.post<CampaignResult>(this.url, input);

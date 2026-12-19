@@ -1,16 +1,18 @@
-import { Component, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Component } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatToolbarModule } from '@angular/material/toolbar';
 import { AuthService } from '../../../core/service/auth.service';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [AsyncPipe, RouterLink, RouterLinkActive, MatButtonModule, MatToolbarModule],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css'
 })
 export class Navbar {
-  readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
+  constructor(readonly authService: AuthService, private router: Router) {}
 
   onLogout(): void {
     this.authService.logout().subscribe({

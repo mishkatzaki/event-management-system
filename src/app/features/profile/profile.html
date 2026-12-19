@@ -3,7 +3,7 @@
   <div class="profile-card">
     <h1>My Profile</h1>
 
-    <div class="user-info" *ngIf="authService.currentUser() as user">
+    <div class="user-info" *ngIf="authService.currentUser | async as user">
       <p><strong>Account ID:</strong> {{ user.id }}</p>
       <p><strong>Role:</strong> {{ user.role }}</p>
     </div>
@@ -35,11 +35,11 @@
       </select>
       <p class="hint">Hold Ctrl to choose more than one.</p>
 
-      <p class="error" *ngIf="errorMessage()">{{ errorMessage() }}</p>
-      <p class="success" *ngIf="successMessage()">{{ successMessage() }}</p>
+      <p class="error" *ngIf="errorMessage | async">{{ errorMessage | async }}</p>
+      <p class="success" *ngIf="successMessage | async">{{ successMessage | async }}</p>
 
-      <button type="submit" [disabled]="loading()">
-        {{ loading() ? 'Saving...' : 'Save Changes' }}
+      <button type="submit" [disabled]="loading | async">
+        {{ (loading | async) ? 'Saving...' : 'Save Changes' }}
       </button>
     </form>
 
@@ -54,8 +54,8 @@
         Password must contain at least 8 characters.
       </small>
 
-      <p class="error" *ngIf="passwordError()">{{ passwordError() }}</p>
-      <p class="success" *ngIf="passwordMessage()">{{ passwordMessage() }}</p>
+      <p class="error" *ngIf="passwordError | async">{{ passwordError | async }}</p>
+      <p class="success" *ngIf="passwordMessage | async">{{ passwordMessage | async }}</p>
       <button type="submit">Change password</button>
     </form>
   </div>

@@ -1,7 +1,8 @@
 
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { BehaviorSubject } from 'rxjs';
 import { AuthService } from '../../core/service/auth.service';
 import { CATEGORIES } from '../../models/event.model';
 
@@ -12,28 +13,27 @@ import { CATEGORIES } from '../../models/event.model';
   styleUrl: './profile.css'
 })
 export class Profile implements OnInit {
-  private fb = inject(FormBuilder);
-  authService = inject(AuthService);
+  readonly errorMessage = new BehaviorSubject('');
+  readonly successMessage = new BehaviorSubject('');
+  readonly loading = new BehaviorSubject(false);
 
-  readonly errorMessage = signal('');
-  readonly successMessage = signal('');
-  readonly loading = signal(false);
-
-  profileForm = this.fb.nonNullable.group({
-    fullName: ['', [Validators.required, Validators.minLength(3)]],
-    email: ['', [Validators.required, Validators.email]],
-    bio: ['', Validators.maxLength(300)],
-    interests: [[] as string[]]
+  profileForm = new FormGroup({
+    fullName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3)] }),
+    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    bio: new FormControl('', { nonNullable: true, validators: Validators.maxLength(300) }),
+    interests: new FormControl<string[]>([], { nonNullable: true })
   });
 
   readonly categories = CATEGORIES;
-  readonly passwordMessage = signal('');
-  readonly passwordError = signal('');
+  readonly passwordMessage = new BehaviorSubject('');
+  readonly passwordError = new BehaviorSubject('');
 
-  passwordForm = this.fb.nonNullable.group({
-    currentPassword: ['', Validators.required],
-    newPassword: ['', [Validators.required, Validators.minLength(8)]]
+  passwordForm = new FormGroup({
+    currentPassword: new FormControl('', { nonNullable: true, validators: Validators.required }),
+    newPassword: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(8)] })
   });
+
+  constructor(readonly authService: AuthService) {}
 
   ngOnInit(): void {
     this.authService.loadCurrentUser().subscribe(user => {
@@ -49,32 +49,32 @@ export class Profile implements OnInit {
   }
 
   onUpdate(): void {
-    this.errorMessage.set('');
-    this.successMessage.set('');
+    this.errorMessage.next('');
+    this.successMessage.next('');
 
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
       return;
     }
 
-    this.loading.set(true);
+    this.loading.next(true);
 
     this.authService.updateProfile(this.profileForm.getRawValue())
       .subscribe({
         next: () => {
-          this.successMessage.set('Profile updated successfully.');
-          this.loading.set(false);
+          this.successMessage.next('Profile updated successfully.');
+          this.loading.next(false);
         },
         error: (error) => {
-          this.errorMessage.set(error.error?.message || 'Could not update profile.');
-          this.loading.set(false);
+          this.errorMessage.next(error.error?.message || 'Could not update profile.');
+          this.loading.next(false);
         }
       });
   }
 
   onChangePassword(): void {
-    this.passwordMessage.set('');
-    this.passwordError.set('');
+    this.passwordMessage.next('');
+    this.passwordError.next('');
     this.passwordForm.markAllAsTouched();
     if (this.passwordForm.invalid) return;
 
@@ -82,9 +82,9 @@ export class Profile implements OnInit {
     this.authService.changePassword(currentPassword, newPassword).subscribe({
       next: () => {
         this.passwordForm.reset();
-        this.passwordMessage.set('Password changed successfully.');
+        this.passwordMessage.next('Password changed successfully.');
       },
-      error: error => this.passwordError.set(error.error?.message || 'Could not change password.')
+      error: error => this.passwordError.next(error.error?.message || 'Could not change password.')
     });
   }
 }
