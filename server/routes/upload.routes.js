@@ -22,11 +22,12 @@ router.use(express.static(folder));
 router.post('/', requireAuth, requireOrganizer,
   express.raw({ type: Object.keys(extensions), limit: '50mb' }),
   async (req, res) => {
-    if (!Buffer.isBuffer(req.body)) {
+    const type = req.is(Object.keys(extensions));
+    if (!type || !req.body?.length) {
       return res.status(400).json({ message: 'Choose a JPG, PNG, WebP, MP4 or WebM file' });
     }
 
-    const name = randomUUID() + extensions[req.get('Content-Type')];
+    const name = randomUUID() + extensions[type];
     await fs.promises.writeFile(path.join(folder, name), req.body);
     res.status(201).json({ url: `/api/uploads/${name}` });
   });

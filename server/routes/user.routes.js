@@ -2,17 +2,18 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const requireAuth = require('../middleware/requireAuth');
+const isEmail = require('../utils/isEmail');
 const safeUser = require('../utils/safeUser');
 
 const router = express.Router();
 
 router.put('/me', requireAuth, async (req, res, next) => {
   try {
-    const { fullName, email, bio, interests } = req.body;
+    const { fullName, email, bio, interests } = req.body || {};
 
-    if (!fullName?.trim() || !email?.trim()) {
+    if (typeof fullName !== 'string' || !fullName.trim() || !isEmail(email)) {
       return res.status(400).json({
-        message: 'Name and email are required'
+        message: 'A name and a valid email are required'
       });
     }
 

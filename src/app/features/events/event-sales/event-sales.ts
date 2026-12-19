@@ -1,7 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -73,7 +73,7 @@ export class EventSales {
     });
   }
 
-  sendCampaign(): void {
+  sendCampaign(formView: FormGroupDirective): void {
     if (this.form.invalid || this.sending()) return;
 
     this.message.set('');
@@ -81,7 +81,7 @@ export class EventSales {
     this.campaignService.send({ eventId: this.id, ...this.form.getRawValue() }).subscribe({
       next: result => {
         this.sending.set(false);
-        this.form.reset();
+        formView.resetForm();
         this.message.set(`Campaign shared with ${result.recipients} interested users. Emails sent: ${result.emailed}.`);
       },
       error: () => {

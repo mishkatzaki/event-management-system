@@ -14,7 +14,7 @@
     <p>No messages yet. Start the conversation.</p>
   }
 
-  <form [formGroup]="form" (ngSubmit)="send()">
+  <form #formView="ngForm" [formGroup]="form" (ngSubmit)="send(formView)">
     <mat-form-field appearance="outline">
       <mat-label>Your message</mat-label>
       <textarea matInput formControlName="text" rows="2" maxlength="1000"></textarea>

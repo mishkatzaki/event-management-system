@@ -27,8 +27,9 @@
         <strong class="total">{{ total() | currency:event.currency:'code':'1.0-0' }}</strong>
         <p class="payment-note">Simulated checkout. No payment is taken.</p>
         @if (hasEnded(event)) { <p class="error">This event has ended. Registration is closed.</p> }
+        @else if (!event.salesOpen) { <p class="error">Ticket sales are closed.</p> }
         @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-        <button class="primary" type="submit" [disabled]="saving() || hasEnded(event)">{{ saving() ? 'Confirming…' : 'Confirm booking' }}</button>
+        <button class="primary" type="submit" [disabled]="saving() || hasEnded(event) || !event.salesOpen">{{ saving() ? 'Confirming…' : 'Confirm booking' }}</button>
       </aside>
     </form>
   } @else {
