@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -42,14 +42,14 @@ export class EventDiscussion implements OnInit {
     });
   }
 
-  send(): void {
+  send(formView: FormGroupDirective): void {
     if (this.form.invalid) return;
 
     const { text, isUpdate } = this.form.getRawValue();
     this.error.set('');
     this.service.post(this.eventId(), text, isUpdate).subscribe({
       next: () => {
-        this.form.reset();
+        formView.resetForm();
         this.load();
       },
       error: () => this.error.set('Your message could not be sent.')

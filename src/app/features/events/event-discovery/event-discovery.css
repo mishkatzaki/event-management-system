@@ -27,7 +27,6 @@
 .event-footer strong { color: #142238; font-size: 12px; }
 .empty-state { padding: 55px 20px; border: 1px dashed #cbd6e6; border-radius: 8px; background: #fff; text-align: center; }.empty-state h3 { margin: 0 0 5px; }.empty-state p { margin: 0; color: #7a8799; font-size: 13px; }.empty-state button { margin-top: 15px; padding: 9px 13px; border: 0; border-radius: 5px; background: #224dd8; color: #fff; cursor: pointer; font-size: 12px; }
 .error-banner { padding: 12px; border-radius: 6px; background: #fff2f0; color: #a43e2c; font-size: 12px; }.loading-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }.loading-card { height: 287px; border-radius: 9px; background: #e9eef6; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
 @media (max-width: 700px) { .discover-page { width: min(92%, 520px); padding-top: 25px; }.event-grid, .loading-grid { grid-template-columns: 1fr; }.event-image { height: 145px; } }
 .event-card { padding: 10px; }
 .event-image { border-radius: 14px; }

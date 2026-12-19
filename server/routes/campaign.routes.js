@@ -17,7 +17,7 @@ router.post('/', requireAuth, requireOrganizer, async (req, res) => {
   const users = await User.find({ interests: event.category, _id: { $ne: req.user._id } });
   const campaign = await Campaign.create({ event: event._id, subject, message, recipients: users.map(user => user._id) });
 
-  const link = `${process.env.APP_URL || 'http://localhost:4200'}/events/${event._id}?campaign=${campaign._id}`;
+  const link = `${process.env.APP_URL || 'http://localhost:3000'}/events/${event._id}?campaign=${campaign._id}`;
   const results = await Promise.all(users.map(user =>
     sendEmail(user.email, campaign.subject, `${campaign.message}\n\n${link}`)
   ));
