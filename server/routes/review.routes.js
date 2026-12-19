@@ -36,30 +36,22 @@ function eventHasEnded(event) {
   return new Date(event.startsAt).getTime() <= Date.now();
 }
 
-router.get('/event/:eventId', async (req, res, next) => {
-  try {
-    if (!mongoose.isValidObjectId(req.params.eventId)) {
-      return res.status(400).json({ message: 'Invalid event ID' });
-    }
-
-    const reviews = await Review.find({ event: req.params.eventId })
-      .sort({ createdAt: -1 });
-
-    res.json({ reviews: reviews.map(formatReview) });
-  } catch (error) {
-    next(error);
+router.get('/event/:eventId', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.eventId)) {
+    return res.status(400).json({ message: 'Invalid event ID' });
   }
+
+  const reviews = await Review.find({ event: req.params.eventId })
+    .sort({ createdAt: -1 });
+
+  res.json({ reviews: reviews.map(formatReview) });
 });
 
-router.get('/mine', requireAuth, async (req, res, next) => {
-  try {
-    const reviews = await Review.find({ user: req.user._id })
-      .sort({ createdAt: -1 });
+router.get('/mine', requireAuth, async (req, res) => {
+  const reviews = await Review.find({ user: req.user._id })
+    .sort({ createdAt: -1 });
 
-    res.json({ reviews: reviews.map(formatReview) });
-  } catch (error) {
-    next(error);
-  }
+  res.json({ reviews: reviews.map(formatReview) });
 });
 
 router.post('/', requireAuth, async (req, res, next) => {
@@ -125,60 +117,52 @@ router.post('/', requireAuth, async (req, res, next) => {
   }
 });
 
-router.put('/:id', requireAuth, async (req, res, next) => {
-  try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(404).json({ message: 'Review not found' });
-    }
-
-    const { rating, comment, suggestions } = req.body || {};
-
-    if (!validReview(rating, comment)) {
-      return res.status(400).json({
-        message: 'Rating must be 1-5 and comment must not be empty'
-      });
-    }
-
-    const review = await Review.findOne({
-      _id: req.params.id,
-      user: req.user._id
-    });
-
-    if (!review) {
-      return res.status(404).json({ message: 'Review not found' });
-    }
-
-    review.rating = rating;
-    review.comment = comment.trim();
-    review.suggestions = suggestions;
-
-    await review.save();
-
-    res.json({ review: formatReview(review) });
-  } catch (error) {
-    next(error);
+router.put('/:id', requireAuth, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ message: 'Review not found' });
   }
+
+  const { rating, comment, suggestions } = req.body || {};
+
+  if (!validReview(rating, comment)) {
+    return res.status(400).json({
+      message: 'Rating must be 1-5 and comment must not be empty'
+    });
+  }
+
+  const review = await Review.findOne({
+    _id: req.params.id,
+    user: req.user._id
+  });
+
+  if (!review) {
+    return res.status(404).json({ message: 'Review not found' });
+  }
+
+  review.rating = rating;
+  review.comment = comment.trim();
+  review.suggestions = suggestions;
+
+  await review.save();
+
+  res.json({ review: formatReview(review) });
 });
 
-router.delete('/:id', requireAuth, async (req, res, next) => {
-  try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(404).json({ message: 'Review not found' });
-    }
-
-    const review = await Review.findOneAndDelete({
-      _id: req.params.id,
-      user: req.user._id
-    });
-
-    if (!review) {
-      return res.status(404).json({ message: 'Review not found' });
-    }
-
-    res.status(204).end();
-  } catch (error) {
-    next(error);
+router.delete('/:id', requireAuth, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ message: 'Review not found' });
   }
+
+  const review = await Review.findOneAndDelete({
+    _id: req.params.id,
+    user: req.user._id
+  });
+
+  if (!review) {
+    return res.status(404).json({ message: 'Review not found' });
+  }
+
+  res.status(204).end();
 });
 
 module.exports = router;

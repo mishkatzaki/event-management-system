@@ -70,8 +70,7 @@ describe('AuthService', () => {
 
     request.flush({ user: testUser });
 
-    expect(service.currentUser()).toEqual(testUser);
-    expect(service.isLoggedIn()).toBe(true);
+    expect(service.currentUser.value).toEqual(testUser);
   });
 
   it('does not create a logged-in state when login fails', () => {
@@ -93,8 +92,7 @@ describe('AuthService', () => {
       { status: 401, statusText: 'Unauthorized' }
     );
 
-    expect(service.currentUser()).toBeNull();
-    expect(service.isLoggedIn()).toBe(false);
+    expect(service.currentUser.value).toBeNull();
   });
 
   it('restores the current user from the existing session', () => {
@@ -109,8 +107,7 @@ describe('AuthService', () => {
 
     request.flush({ user: testUser });
 
-    expect(service.currentUser()).toEqual(testUser);
-    expect(service.isLoggedIn()).toBe(true);
+    expect(service.currentUser.value).toEqual(testUser);
   });
 
   it('returns null when there is no authenticated session', () => {
@@ -127,8 +124,7 @@ describe('AuthService', () => {
       { status: 401, statusText: 'Unauthorized' }
     );
 
-    expect(service.currentUser()).toBeNull();
-    expect(service.isLoggedIn()).toBe(false);
+    expect(service.currentUser.value).toBeNull();
   });
 
   it('does not repeat session restoration after initialization', () => {
@@ -151,7 +147,6 @@ describe('AuthService', () => {
 
     http.expectOne(`${apiUrl}/auth/login`).flush({ user: testUser });
 
-    expect(service.isLoggedIn()).toBe(true);
 
     service.logout().subscribe();
 
@@ -162,8 +157,7 @@ describe('AuthService', () => {
 
     request.flush({ message: 'Logged out' });
 
-    expect(service.currentUser()).toBeNull();
-    expect(service.isLoggedIn()).toBe(false);
+    expect(service.currentUser.value).toBeNull();
   });
 
   it('clears the local session even if the logout request fails', () => {
@@ -184,8 +178,7 @@ describe('AuthService', () => {
 
     request.error(new ProgressEvent('error'));
 
-    expect(service.currentUser()).toBeNull();
-    expect(service.isLoggedIn()).toBe(false);
+    expect(service.currentUser.value).toBeNull();
   });
 
   it('updates the current user after a successful profile update', () => {
@@ -224,7 +217,6 @@ describe('AuthService', () => {
 
     request.flush({ user: updatedUser });
 
-    expect(service.currentUser()).toEqual(updatedUser);
-    expect(service.isLoggedIn()).toBe(true);
+    expect(service.currentUser.value).toEqual(updatedUser);
   });
 });

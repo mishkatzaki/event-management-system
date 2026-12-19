@@ -1,7 +1,7 @@
 <main class="booking-page">
   <a class="back-link" [routerLink]="['/events', eventId]">← Back to event</a>
-  @if (loading()) { <p role="status">Loading event…</p> }
-  @else if (event(); as event) {
+  @if (loading | async) { <p role="status">Loading event…</p> }
+  @else if (event | async; as event) {
     <h1>Register for event</h1>
     <p class="subtitle">{{ event.title }}</p>
     <form class="booking-grid" [formGroup]="form" (ngSubmit)="confirm()">
@@ -28,8 +28,8 @@
         <p class="payment-note">Simulated checkout. No payment is taken.</p>
         @if (hasEnded(event)) { <p class="error">This event has ended. Registration is closed.</p> }
         @else if (!event.salesOpen) { <p class="error">Ticket sales are closed.</p> }
-        @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-        <button class="primary" type="submit" [disabled]="saving() || hasEnded(event) || !event.salesOpen">{{ saving() ? 'Confirming…' : 'Confirm booking' }}</button>
+        @if (error | async) { <p class="error" role="alert">{{ error | async }}</p> }
+        <button class="primary" type="submit" [disabled]="(saving | async) || hasEnded(event) || !event.salesOpen">{{ (saving | async) ? 'Confirming…' : 'Confirm booking' }}</button>
       </aside>
     </form>
   } @else {

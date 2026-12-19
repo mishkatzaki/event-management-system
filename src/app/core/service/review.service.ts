@@ -1,13 +1,14 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { Review, ReviewInput, averageRating } from '../../models/review.model';
 
 @Injectable({ providedIn: 'root' })
 export class ReviewService {
-  private readonly http = inject(HttpClient);
   private readonly url = '/api/reviews';
   private readonly options = { withCredentials: true };
+
+  constructor(private http: HttpClient) {}
 
   getEventReviews(eventId: string): Observable<Review[]> {
     return this.http.get<{ reviews: Review[] }>(`${this.url}/event/${eventId}`)

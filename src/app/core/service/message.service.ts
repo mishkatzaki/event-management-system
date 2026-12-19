@@ -1,12 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { Discussion, EventUpdate } from '../../models/message.model';
 
 @Injectable({ providedIn: 'root' })
 export class MessageService {
-  private readonly http = inject(HttpClient);
   private readonly url = '/api/messages';
+
+  constructor(private http: HttpClient) {}
 
   getDiscussion(eventId: string): Observable<Discussion> {
     return this.http.get<Discussion>(`${this.url}/event/${eventId}`);

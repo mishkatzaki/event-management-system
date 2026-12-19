@@ -1,13 +1,14 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { EventBooking, EventInput, EventItem } from '../../models/event.model';
 
 @Injectable({ providedIn: 'root' })
 export class EventService {
-  private readonly http = inject(HttpClient);
   private readonly url = '/api/events';
   private readonly options = { withCredentials: true };
+
+  constructor(private http: HttpClient) {}
 
   getEvents(): Observable<EventItem[]> {
     return this.http.get<{ events: EventItem[] }>(this.url).pipe(map(response => response.events));

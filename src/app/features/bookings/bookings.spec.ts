@@ -66,12 +66,12 @@ describe('Member 4 booking flow', () => {
     const first = http.expectOne(`${api}/bookings`);
     const key = first.request.body.requestId;
     first.flush({ message: 'Failed' }, { status: 500, statusText: 'Server Error' });
-    expect(page.error()).toBe('Failed');
+    expect(page.error.value).toBe('Failed');
     page.confirm();
     const retry = http.expectOne(`${api}/bookings`);
     expect(retry.request.body.requestId).toBe(key);
     retry.flush({}, { status: 500, statusText: 'Server Error' });
-    expect(page.error()).toContain('could not be confirmed');
+    expect(page.error.value).toContain('could not be confirmed');
   });
 
   it('protects API booking routes and returns to the event after login', async () => {
@@ -108,7 +108,7 @@ describe('Member 4 booking flow', () => {
 
   it('closes registration for events that have ended', async () => {
     const { harness, page } = await openRegistration();
-    page.event.set({ ...event, startsAt: '2020-01-01T10:00:00Z' });
+    page.event.next({ ...event, startsAt: '2020-01-01T10:00:00Z' });
     harness.detectChanges();
     expect(harness.routeNativeElement?.textContent).toContain('Registration is closed');
     expect(harness.routeNativeElement?.querySelector<HTMLButtonElement>('button[type=submit]')?.disabled).toBe(true);
@@ -124,9 +124,9 @@ describe('Member 4 booking flow', () => {
     harness.detectChanges();
     expect(harness.routeNativeElement?.textContent).toContain('No bookings yet');
     page.load(); http.expectOne(`${api}/bookings/mine`).flush({}, { status: 500, statusText: 'Server Error' });
-    expect(page.error()).toContain('could not be loaded');
+    expect(page.error.value).toContain('could not be loaded');
     page.load(); http.expectOne(`${api}/bookings/mine`).flush({ bookings: [booking] });
-    expect(page.bookings()).toEqual([booking]);
+    expect(page.bookings.value).toEqual([booking]);
   });
 
   it('reports unavailable booking details instead of showing a false confirmation', async () => {
@@ -136,7 +136,7 @@ describe('Member 4 booking flow', () => {
     const page = await navigation;
     http.expectOne(`${api}/bookings/missing`).flush({}, { status: 404, statusText: 'Not Found' });
     harness.detectChanges();
-    expect(page.booking()).toBeUndefined();
+    expect(page.booking.value).toBeUndefined();
     expect(harness.routeNativeElement?.textContent).toContain('Booking unavailable');
   });
 });

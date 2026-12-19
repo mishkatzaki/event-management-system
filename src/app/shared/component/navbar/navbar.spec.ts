@@ -1,8 +1,8 @@
 
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { Navbar } from './navbar';
 import { AuthService } from '../../../core/service/auth.service';
 import { User } from '../../../models/user.model';
@@ -11,10 +11,10 @@ import { User } from '../../../models/user.model';
 class Page {}
 
 describe('Shared navigation', () => {
-  const user = signal<User | null>(null);
+  const user = new BehaviorSubject<User | null>(null);
 
   beforeEach(() => {
-    user.set(null);
+    user.next(null);
 
     TestBed.configureTestingModule({
       providers: [
@@ -66,7 +66,7 @@ describe('Shared navigation', () => {
   });
 
   it('only exposes organizer management to organizers and preserves logout', async () => {
-    user.set({
+    user.next({
       id: 'owner',
       fullName: 'Test',
       email: 'test@example.com',
@@ -80,7 +80,7 @@ describe('Shared navigation', () => {
       fixture.nativeElement.querySelector('a[href="/my-events"]')
     ).toBeTruthy();
 
-    user.update(value => ({ ...value!, role: 'Attendee' }));
+    user.next({ ...user.value!, role: 'Attendee' });
     fixture.detectChanges();
 
     expect(

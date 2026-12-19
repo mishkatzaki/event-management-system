@@ -1,11 +1,11 @@
 <main class="page">
   <a mat-button routerLink="/my-events">← My Events</a>
 
-  @if (error()) {
-    <p class="error" role="alert">{{ error() }}</p>
+  @if (error | async) {
+    <p class="error" role="alert">{{ error | async }}</p>
   }
 
-  @if (event(); as event) {
+  @if (event | async; as event) {
     <header>
       <div>
         <h1>{{ event.title }}</h1>
@@ -34,7 +34,7 @@
         <table>
           <thead><tr><th>Name</th><th>Email</th><th>Ticket</th><th>Registered</th></tr></thead>
           <tbody>
-            @for (booking of bookings(); track booking.id) {
+            @for (booking of bookings | async; track booking.id) {
               <tr>
                 <td>{{ booking.attendee }}</td>
                 <td>{{ booking.attendeeEmail }}</td>
@@ -61,10 +61,10 @@
           <mat-label>Message</mat-label>
           <textarea matInput formControlName="message" rows="3" maxlength="1000"></textarea>
         </mat-form-field>
-        <button mat-flat-button type="submit" [disabled]="form.invalid || sending()">Send campaign</button>
+        <button mat-flat-button type="submit" [disabled]="form.invalid || (sending | async)">Send campaign</button>
       </form>
-      @if (message()) {
-        <p role="status">{{ message() }}</p>
+      @if (message | async) {
+        <p role="status">{{ message | async }}</p>
       }
 
       <h2>Campaign performance</h2>
@@ -72,7 +72,7 @@
         <table>
           <thead><tr><th>Campaign</th><th>Sent</th><th>Recipients</th><th>Clicks</th><th>Bookings</th></tr></thead>
           <tbody>
-            @for (campaign of campaigns(); track campaign.id) {
+            @for (campaign of campaigns | async; track campaign.id) {
               <tr>
                 <td>{{ campaign.subject }}</td>
                 <td>{{ campaign.createdAt | date:'d MMM' }}</td>

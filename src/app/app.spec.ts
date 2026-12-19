@@ -14,7 +14,7 @@ describe('App', () => {
         {
           provide: AuthService,
           useValue: {
-            currentUser: () => null,
+            currentUser: of(null),
             loadCurrentUser: () => of(null)
           }
         }

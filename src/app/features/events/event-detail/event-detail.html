@@ -1,9 +1,9 @@
 <main class="detail-page">
   <a class="back-link" routerLink="/events">← Back to Discover</a>
-  <section class="detail-loading" *ngIf="loading()"><div></div><div></div></section>
-  <section class="not-found" *ngIf="!loading() && !event()"><h1>Event not found</h1><a routerLink="/events">Return to events</a></section>
+  <section class="detail-loading" *ngIf="loading | async"><div></div><div></div></section>
+  <section class="not-found" *ngIf="!(loading | async) && !(event | async)"><h1>Event not found</h1><a routerLink="/events">Return to events</a></section>
 
-  <article class="detail-shell" *ngIf="!loading() && event() as event">
+  <article class="detail-shell" *ngIf="!(loading | async) && (event | async) as event">
     <div class="detail-main">
       <div class="detail-image" [class.workshop]="event.category === 'Workshop'" [class.meetup]="event.category === 'Meetup'" [class.music]="event.category === 'Music'"><img *ngIf="event.imageUrl" [src]="event.imageUrl" [alt]="event.title"></div>
       <p class="detail-category">{{ event.category }}</p>
@@ -17,10 +17,10 @@
       }
       <section class="about">
         <h2>Ratings and reviews</h2>
-        @if (reviews().length) {
-          <p><strong>★ {{ rating() }} / 5</strong> · {{ reviews().length }} review{{ reviews().length === 1 ? '' : 's' }}</p>
+        @if ((reviews | async)?.length) {
+          <p><strong>★ {{ rating() }} / 5</strong> · {{ (reviews | async)?.length }} review{{ (reviews | async)?.length === 1 ? '' : 's' }}</p>
         }
-        @for (review of reviews(); track review.id) {
+        @for (review of reviews | async; track review.id) {
           <p class="review">{{ '★'.repeat(review.rating) }}{{ '☆'.repeat(5 - review.rating) }} · {{ review.createdAt | date:'d MMM y' }}<br>{{ review.comment }}</p>
           @if (review.suggestions) {
             <p>Suggestion: {{ review.suggestions }}</p>
