@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Navbar } from './shared/component/navbar/navbar';
 import { AuthService } from './core/service/auth.service';
@@ -11,7 +11,7 @@ import { AuthService } from './core/service/auth.service';
   styleUrl: './app.css'
 })
 export class App implements OnInit {
-  private authService = inject(AuthService);
+  constructor(private authService: AuthService) {}
 
   ngOnInit(): void {
     this.authService.loadCurrentUser().subscribe();

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { CampaignService } from '../../../core/service/campaign.service';
 import { EventService } from '../../../core/service/event.service';
 import { ReviewService } from '../../../core/service/review.service';
@@ -15,30 +16,38 @@ import { EventDiscussion } from '../event-discussion/event-discussion';
   styleUrl: './event-detail.css'
 })
 export class EventDetail {
-  readonly event = signal<EventItem | undefined>(undefined);
-  readonly loading = signal(true);
-  readonly reviews = signal<Review[]>([]);
-  readonly rating = computed(() => averageRating(this.reviews()));
+  readonly event = new BehaviorSubject<EventItem | undefined>(undefined);
+  readonly loading = new BehaviorSubject(true);
+  readonly reviews = new BehaviorSubject<Review[]>([]);
   readonly hasEnded = hasEnded;
 
-  constructor() {
-    const route = inject(ActivatedRoute).snapshot;
+  constructor(
+    activatedRoute: ActivatedRoute,
+    campaigns: CampaignService,
+    events: EventService,
+    reviewService: ReviewService
+  ) {
+    const route = activatedRoute.snapshot;
     const id = route.paramMap.get('id') ?? '';
     const campaign = route.queryParamMap.get('campaign');
 
-    if (campaign) inject(CampaignService).recordClick(campaign).subscribe({ error: () => undefined });
+    if (campaign) campaigns.recordClick(campaign).subscribe({ error: () => undefined });
 
-    inject(EventService).getEvent(id).subscribe({
+    events.getEvent(id).subscribe({
       next: event => {
-        this.event.set(event);
-        this.loading.set(false);
+        this.event.next(event);
+        this.loading.next(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.next(false)
     });
 
-    inject(ReviewService).getEventReviews(id).subscribe({
-      next: reviews => this.reviews.set(reviews),
-      error: () => this.reviews.set([])
+    reviewService.getEventReviews(id).subscribe({
+      next: reviews => this.reviews.next(reviews),
+      error: () => this.reviews.next([])
     });
+  }
+
+  rating() {
+    return averageRating(this.reviews.value);
   }
 }

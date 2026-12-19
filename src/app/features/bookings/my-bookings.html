@@ -1,9 +1,9 @@
 <main class="booking-page">
   <h1>My bookings</h1><p class="subtitle">Your event registrations, all in one place.</p>
-  @if (loading()) { <p role="status">Loading bookings…</p> }
-  @else if (error()) { <section class="panel empty"><p class="error" role="alert">{{ error() }}</p><button class="secondary" (click)="load()">Try again</button></section> }
+  @if (loading | async) { <p role="status">Loading bookings…</p> }
+  @else if (error | async) { <section class="panel empty"><p class="error" role="alert">{{ error | async }}</p><button class="secondary" (click)="load()">Try again</button></section> }
   @else {
-    @for (booking of bookings(); track booking.id) {
+    @for (booking of bookings | async; track booking.id) {
       <article class="panel booking-row">
         <div><span class="status">CONFIRMED</span><h2>{{ booking.event.title }}</h2>
           <p class="subtitle">{{ booking.event.startsAt | date:'d MMM y · h:mm a' }} · {{ booking.event.location }}</p>

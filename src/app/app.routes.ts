@@ -1,6 +1,4 @@
 import { Routes } from '@angular/router';
-import { Login } from './features/auth/login/login';
-import { Register } from './features/auth/register/register';
 import { Profile } from './features/profile/profile';
 import { authGuard } from './core/guard/auth.guard';
 import { organizerGuard } from './core/guard/organizer.guard';
@@ -15,11 +13,11 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    component: Login,
+    loadComponent: () => import('./features/auth/login/login').then((module) => module.Login),
   },
   {
     path: 'register',
-    component: Register,
+    loadComponent: () => import('./features/auth/register/register').then((module) => module.Register),
   },
   {
     path: 'profile',

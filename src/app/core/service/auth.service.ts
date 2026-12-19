@@ -1,7 +1,7 @@
 
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { map, tap, catchError, finalize } from 'rxjs/operators';
 import { User, UserRole } from '../../models/user.model';
 
@@ -33,16 +33,13 @@ interface UpdateProfileData {
   providedIn: 'root'
 })
 export class AuthService {
-  private http = inject(HttpClient);
-
   private readonly API_URL = '/api';
 
-  private userSignal = signal<User | null>(null);
-
-  readonly currentUser = this.userSignal.asReadonly();
-  readonly isLoggedIn = computed(() => this.userSignal() !== null);
+  readonly currentUser = new BehaviorSubject<User | null>(null);
 
   private initialized = false;
+
+  constructor(private http: HttpClient) {}
 
   register(data: RegisterData): Observable<void> {
     return this.http.post(
@@ -62,7 +59,7 @@ export class AuthService {
     ).pipe(
       map(response => response.user),
       tap(user => {
-        this.userSignal.set(user);
+        this.currentUser.next(user);
         this.initialized = true;
       })
     );
@@ -76,7 +73,7 @@ export class AuthService {
     ).pipe(
       map(() => undefined),
       finalize(() => {
-        this.userSignal.set(null);
+        this.currentUser.next(null);
         this.initialized = true;
       })
     );
@@ -84,7 +81,7 @@ export class AuthService {
 
   loadCurrentUser(): Observable<User | null> {
     if (this.initialized) {
-      return of(this.userSignal());
+      return of(this.currentUser.value);
     }
 
     return this.http.get<AuthResponse>(
@@ -94,7 +91,7 @@ export class AuthService {
       map(response => response.user),
       catchError(() => of(null)),
       tap(user => {
-        this.userSignal.set(user);
+        this.currentUser.next(user);
         this.initialized = true;
       })
     );
@@ -107,7 +104,7 @@ export class AuthService {
       { withCredentials: true }
     ).pipe(
       map(response => response.user),
-      tap(user => this.userSignal.set(user))
+      tap(user => this.currentUser.next(user))
     );
   }
 

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { BookingService } from '../../core/service/booking.service';
 import { Booking } from '../../models/booking.model';
 
@@ -11,17 +12,17 @@ import { Booking } from '../../models/booking.model';
   styleUrl: './bookings.css'
 })
 export class BookingConfirmation {
-  readonly booking = signal<Booking | undefined>(undefined);
-  readonly loading = signal(true);
+  readonly booking = new BehaviorSubject<Booking | undefined>(undefined);
+  readonly loading = new BehaviorSubject(true);
 
-  constructor() {
-    const id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
-    inject(BookingService).getBooking(id).subscribe({
+  constructor(route: ActivatedRoute, service: BookingService) {
+    const id = route.snapshot.paramMap.get('id') ?? '';
+    service.getBooking(id).subscribe({
       next: booking => {
-        this.booking.set(booking);
-        this.loading.set(false);
+        this.booking.next(booking);
+        this.loading.next(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.next(false)
     });
   }
 }
