@@ -33,7 +33,8 @@ export class MyEvents {
     description: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(2000)]],
     category: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(80)]],
     location: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(160)]],
-    startsAt: ['', Validators.required]
+    startsAt: ['', Validators.required],
+    price: [150, [Validators.required, Validators.min(50), Validators.max(5000)]]
   });
 
   ngOnInit(): void {
@@ -85,7 +86,8 @@ export class MyEvents {
       description: value.description.trim(),
       category: value.category.trim(),
       location: value.location.trim(),
-      startsAt: date.toISOString()
+      startsAt: date.toISOString(),
+      price: value.price
     };
     const request = id ? this.api.update(id, event) : this.api.create(event);
     this.busy.set(true);

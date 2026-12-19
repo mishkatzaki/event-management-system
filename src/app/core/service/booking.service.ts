@@ -9,14 +9,12 @@ import { EventService } from './event.service';
 export class BookingService {
   private readonly http = inject(HttpClient);
   private readonly events = inject(EventService);
-private readonly url = '/api/bookings';
+  private readonly url = '/api/bookings';
   private readonly options = { withCredentials: true };
   private readonly demoKey = 'eventline.demo.bookings.v1';
 
   getEvent(id: string, demo: boolean): Observable<EventItem | undefined> {
-    return demo
-      ? this.http.get<EventItem[]>('/data/events.json').pipe(map(events => events.find(event => event.id === id)))
-      : this.events.getEvent(id);
+    return this.events.getEvent(id, demo);
   }
 
   ticketOptions(event: EventItem): TicketOption[] {
@@ -28,10 +26,9 @@ private readonly url = '/api/bookings';
 
   create(input: BookingInput, demo: boolean): Observable<Booking> {
     if (!demo) {
-      // The API must validate the ticket type and calculate the total itself.
       return this.http.post<{ booking: Booking }>(this.url, input, {
         ...this.options, headers: { 'Idempotency-Key': input.requestId }
-      }).pipe(map(response => response.booking));
+      }).pipe(map(response => this.toBooking(response.booking)));
     }
 
     return this.getEvent(input.eventId, true).pipe(map(event => {
@@ -50,7 +47,6 @@ private readonly url = '/api/bookings';
         attendeeEmail: input.attendeeEmail.trim(), total: option.unitPrice * option.quantity,
         currency: event.currency, status: 'Confirmed', createdAt: new Date().toISOString()
       };
-      // Only demo bookings use browser storage. API failures never create local bookings.
       localStorage.setItem(this.demoKey, JSON.stringify([...stored, { requestId: input.requestId, booking }]));
       return booking;
     }));
@@ -59,16 +55,20 @@ private readonly url = '/api/bookings';
   listMine(demo: boolean): Observable<Booking[]> {
     return demo
       ? defer(() => [this.readDemo().map(item => item.booking).reverse()])
-      : this.http.get<{ bookings: Booking[] }>(`${this.url}/mine`, this.options).pipe(map(response => response.bookings));
+      : this.http.get<{ bookings: Booking[] }>(`${this.url}/mine`, this.options).pipe(map(response => response.bookings.map(booking => this.toBooking(booking))));
   }
 
   getBooking(id: string, demo: boolean): Observable<Booking> {
     if (!demo) return this.http.get<{ booking: Booking }>(`${this.url}/${encodeURIComponent(id)}`, this.options)
-      .pipe(map(response => response.booking));
+      .pipe(map(response => this.toBooking(response.booking)));
     return defer(() => {
       const booking = this.readDemo().find(item => item.booking.id === id)?.booking;
       return booking ? [booking] : throwError(() => new Error('Booking not found.'));
     });
+  }
+
+  private toBooking(booking: Booking): Booking {
+    return { ...booking, event: this.events.toEventItem(booking.event) };
   }
 
   private readDemo(): Array<{ requestId: string; booking: Booking }> {

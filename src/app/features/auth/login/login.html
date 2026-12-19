@@ -24,14 +24,14 @@
         Password is required.
       </small>
 
-<p class="success" *ngIf="successMessage">
-  {{ successMessage }}
+<p class="success" *ngIf="successMessage()">
+  {{ successMessage() }}
 </p>
 
-      <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+      <p class="error" *ngIf="errorMessage()">{{ errorMessage() }}</p>
 
-      <button type="submit" [disabled]="loading">
-        {{ loading ? 'Logging in...' : 'Log In' }}
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Logging in...' : 'Log In' }}
       </button>
     </form>
 

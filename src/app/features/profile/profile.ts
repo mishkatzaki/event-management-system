@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/service/auth.service';
@@ -15,9 +15,9 @@ export class Profile implements OnInit {
   private fb = inject(FormBuilder);
   authService = inject(AuthService);
 
-  errorMessage = '';
-  successMessage = '';
-  loading = false;
+  readonly errorMessage = signal('');
+  readonly successMessage = signal('');
+  readonly loading = signal(false);
 
   profileForm = this.fb.nonNullable.group({
     fullName: ['', [Validators.required, Validators.minLength(3)]],
@@ -36,26 +36,25 @@ export class Profile implements OnInit {
   }
 
   onUpdate(): void {
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
       return;
     }
 
-    this.loading = true;
+    this.loading.set(true);
 
     this.authService.updateProfile(this.profileForm.getRawValue())
       .subscribe({
         next: () => {
-          this.successMessage = 'Profile updated successfully.';
-          this.loading = false;
+          this.successMessage.set('Profile updated successfully.');
+          this.loading.set(false);
         },
         error: (error) => {
-          this.errorMessage =
-            error.error?.message || 'Could not update profile.';
-          this.loading = false;
+          this.errorMessage.set(error.error?.message || 'Could not update profile.');
+          this.loading.set(false);
         }
       });
   }

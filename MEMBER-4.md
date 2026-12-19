@@ -18,7 +18,7 @@ The registration and confirmation layouts follow the Figma frames `1-181` and `1
 - `src/app/models/booking.model.ts`: booking input, confirmed booking and ticket option models.
 - `src/app/core/service/booking.service.ts`: HttpClient API calls and explicit demo storage.
 - `src/app/core/guard/booking.guard.ts`: requires the existing login session for API booking routes.
-- Event details Register now opens ticket registration; a separate Try a demo booking link opens the local demonstration.
+- Event details Register now opens ticket registration.
 - Login returns to the requested booking page after success. Only internal booking paths are accepted as return URLs.
 - Navbar adds My bookings for logged-in users.
 
@@ -40,14 +40,14 @@ API errors remain errors and never silently create demo bookings. POST retries r
 
 ## Local demo
 
-Open `/events/design-futures/book?demo=1`, or choose Try a demo booking on an event detail page. The demo reads `public/data/events.json` with HttpClient, saves bookings to the `eventline.demo.bookings.v1` localStorage key, and preserves them after refresh. Confirmation and list links retain `demo=1`.
+Choose Attendee demo in the navbar, or open `/events/design-futures/book?demo=1`. The demo reads `public/data/events.json` with HttpClient, saves bookings to the `eventline.demo.bookings.v1` localStorage key, and preserves them after refresh. Confirmation and list links retain `demo=1`.
 
 Demo mode is explicitly labeled, requires no account, and is separate from API bookings. Its browser storage is shared by people using that browser profile; it is not authentication, a production booking database or a real admission ticket. Use fictional email addresses when demonstrating. Browser storage must be enabled; storage failures show an error rather than a successful booking. Only sample events are available in demo mode.
 
 ## Run and verify
 
 1. `npm start`, then open `http://localhost:4200/events`.
-2. View an event and select Try a demo booking.
+2. Choose Attendee demo in the navbar, view an event and select Register.
 3. Submit an invalid email, then choose a ticket type and enter a valid example email.
 4. Confirm, check the total and ticket reference, refresh, and open View my bookings.
 5. Try the free Cairo Makers Meetup and confirm that the total stays Free.

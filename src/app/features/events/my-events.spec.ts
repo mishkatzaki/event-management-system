@@ -15,7 +15,8 @@ describe('My Events', () => {
     description: 'A workshop on accessible design.',
     category: 'Workshop',
     location: 'Room 4',
-    startsAt: '2027-01-20T14:30:00.000Z'
+    startsAt: '2027-01-20T14:30:00.000Z',
+    price: 200
   };
   let http: HttpTestingController;
 
@@ -49,7 +50,8 @@ describe('My Events', () => {
       description: event.description,
       category: event.category,
       location: event.location,
-      startsAt: event.startsAt
+      startsAt: event.startsAt,
+      price: event.price
     });
     page.save();
     const create = http.expectOne({ method: 'POST', url: `${api}/events` });

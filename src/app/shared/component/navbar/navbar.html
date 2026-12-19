@@ -16,6 +16,13 @@
       >Discover</a
     >
     <a
+      routerLink="/dashboard"
+      [queryParams]="demo() ? { demo: '1' } : {}"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      >Dashboard</a
+    >
+    <a
       routerLink="/bookings"
       [queryParams]="demo() ? { demo: '1' } : {}"
       routerLinkActive="active"

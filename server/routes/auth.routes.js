@@ -15,7 +15,6 @@ function safeUser(user) {
   };
 }
 
-// Register
 router.post('/register', async (req, res, next) => {
   try {
     const { fullName, email, password, role } = req.body;
@@ -63,7 +62,6 @@ router.post('/register', async (req, res, next) => {
   }
 });
 
-// Login
 router.post('/login', async (req, res, next) => {
   try {
     const { email, password } = req.body;
@@ -96,12 +94,10 @@ router.post('/login', async (req, res, next) => {
   }
 });
 
-// Current user
 router.get('/me', requireAuth, (req, res) => {
   res.json({ user: safeUser(req.user) });
 });
 
-// Logout
 router.post('/logout', (req, res, next) => {
   req.session.destroy((error) => {
     if (error) return next(error);

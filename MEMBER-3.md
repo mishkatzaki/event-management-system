@@ -14,7 +14,7 @@ Implemented by Lojaina Ayman. This part lets visitors browse events, search by e
 
 The team backend should expose public `GET /api/events` and `GET /api/events/:id` on `http://localhost:3000`. The list can be an array or `{ "events": [...] }`; details can be an event or `{ "event": {...} }`.
 
-Public events contain `id`, `title`, `description`, `category`, `location`, `date` (YYYY-MM-DD), `startTime`, `price`, `currency`, `organizer`, and optional `imageUrl`. The service also accepts Member 2's `ManagedEvent` records with an ISO `startsAt` timestamp and converts that timestamp to local date and time. Those records have no price or image fields, so they display Free and a plain color until the backend supplies public event fields.
+Public events contain `id`, `title`, `description`, `category`, `location`, `date` (YYYY-MM-DD), `startTime`, `price`, `currency`, `organizer`, and optional `imageUrl`. The service also accepts Member 2's `ManagedEvent` records with an ISO `startsAt` timestamp and converts that timestamp to local date and time. Those records have no image field, so they display a plain color.
 
 Only a network failure loads sample data. HTTP errors such as 403, 404 or 500 are not replaced with sample events. An empty API list stays empty. Organizer writes continue to require the existing authenticated API.
 
@@ -22,7 +22,7 @@ Only a network failure loads sample data. HTTP errors such as 403, 404 or 500 ar
 
 Reactive Forms validate search length and date order. Search, category, start date and end date work together. Components use data binding, directives, DatePipe and a shared injected service. Unknown event links show an unavailable-event message.
 
-The View event link follows the Figma button style: light blue background, blue text and rounded corners. Event photos are displayed on the cards and detail page. The Register link now opens Member 4's event booking page, with a separate explicit demo booking link.
+The View event link follows the Figma button style: light blue background, blue text and rounded corners. Event photos are displayed on the cards and detail page. The Register link now opens Member 4's event booking page.
 
 ## Run and check
 

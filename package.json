@@ -4,6 +4,7 @@
  "scripts": {
   "ng": "ng",
   "start": "node server/server.js",
+  "client": "ng serve",
   "dev": "nodemon server/server.js",
   "build": "ng build",
   "watch": "ng build --watch --configuration development",
