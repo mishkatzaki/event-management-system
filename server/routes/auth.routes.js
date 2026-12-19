@@ -3,17 +3,9 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const requireAuth = require('../middleware/requireAuth');
+const safeUser = require('../utils/safeUser');
 
 const router = express.Router();
-
-function safeUser(user) {
-  return {
-    id: user._id.toString(),
-    fullName: user.fullName,
-    email: user.email,
-    role: user.role
-  };
-}
 
 router.post('/register', async (req, res, next) => {
   try {

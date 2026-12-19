@@ -12,12 +12,6 @@ yarn-error.log
 *.launch
 .settings/
 *.sublime-workspace
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-!.vscode/mcp.json
 .history/*
 /.angular/cache
 .sass-cache/
@@ -31,3 +25,5 @@ __screenshots__/
 Thumbs.db
 .env
 cookies.txt
+.vscode/
+server/uploads/

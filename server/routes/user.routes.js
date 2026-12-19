@@ -1,12 +1,14 @@
 const express = require('express');
+const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const requireAuth = require('../middleware/requireAuth');
+const safeUser = require('../utils/safeUser');
 
 const router = express.Router();
 
 router.put('/me', requireAuth, async (req, res, next) => {
   try {
-    const { fullName, email } = req.body;
+    const { fullName, email, bio, interests } = req.body;
 
     if (!fullName?.trim() || !email?.trim()) {
       return res.status(400).json({
@@ -27,23 +29,34 @@ router.put('/me', requireAuth, async (req, res, next) => {
 
     req.user.fullName = fullName.trim();
     req.user.email = normalizedEmail;
+    req.user.bio = bio;
+    req.user.interests = interests;
 
     await req.user.save();
 
-    res.json({
-      user: {
-        id: req.user._id.toString(),
-        fullName: req.user.fullName,
-        email: req.user.email,
-        role: req.user.role
-      }
-    });
+    res.json({ user: safeUser(req.user) });
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({ message: 'Email already in use' });
     }
     next(error);
   }
+});
+
+router.put('/me/password', requireAuth, async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+
+  if (typeof newPassword !== 'string' || newPassword.length < 8) {
+    return res.status(400).json({ message: 'Password must be at least 8 characters' });
+  }
+
+  if (!(await bcrypt.compare(String(currentPassword), req.user.passwordHash))) {
+    return res.status(400).json({ message: 'Current password is incorrect' });
+  }
+
+  req.user.passwordHash = await bcrypt.hash(newPassword, 12);
+  await req.user.save();
+  res.json({ message: 'Password changed' });
 });
 
 module.exports = router;

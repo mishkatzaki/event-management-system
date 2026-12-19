@@ -6,4 +6,6 @@ export interface User {
   fullName: string;
   email: string;
   role: UserRole;
+  bio?: string;
+  interests?: string[];
 }

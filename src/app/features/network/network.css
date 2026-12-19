@@ -1,0 +1,4 @@
+.page { max-width: 1100px; margin: auto; padding: 32px 24px 70px; }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 28px; }
+.error { color: #b42318; }
+mat-card { overflow-wrap: anywhere; }

@@ -3,13 +3,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { EventService } from '../../core/service/event.service';
-import { ManagedEvent } from '../../models/event.model';
+import { CATEGORIES, EventItem, TicketType } from '../../models/event.model';
 
 @Component({
   selector: 'app-my-events',
-  imports: [DatePipe, ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink],
   templateUrl: './my-events.html',
   styleUrl: './my-events.css'
 })
@@ -18,7 +19,7 @@ export class MyEvents {
   private readonly destroyRef = inject(DestroyRef);
   private readonly builder = inject(FormBuilder).nonNullable;
 
-  readonly events = signal<ManagedEvent[]>([]);
+  readonly events = signal<EventItem[]>([]);
   readonly loading = signal(false);
   readonly listError = signal('');
   readonly busy = signal(false);
@@ -28,13 +29,18 @@ export class MyEvents {
   readonly editingId = signal<string | null>(null);
   readonly pendingDelete = signal<string | null>(null);
 
+  readonly categories = CATEGORIES;
+
   readonly form = this.builder.group({
     title: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(120)]],
     description: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(2000)]],
     category: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(80)]],
     location: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(160)]],
     startsAt: ['', Validators.required],
-    price: [150, [Validators.required, Validators.min(50), Validators.max(5000)]]
+    schedule: ['', Validators.maxLength(2000)],
+    imageUrl: [''],
+    videoUrl: [''],
+    ticketTypes: this.builder.array([this.ticketGroup()])
   });
 
   ngOnInit(): void {
@@ -53,12 +59,14 @@ export class MyEvents {
     });
   }
 
-  openEditor(event?: ManagedEvent): void {
+  openEditor(event?: EventItem): void {
     this.error.set('');
     this.status.set('');
     this.pendingDelete.set(null);
     this.editingId.set(event?.id ?? null);
     this.form.reset();
+    const types = event?.ticketTypes ?? [undefined];
+    this.form.setControl('ticketTypes', this.builder.array(types.map(type => this.ticketGroup(type))));
     if (event) {
       const localDate = new Date(event.startsAt);
       const localTime = new Date(localDate.getTime() - localDate.getTimezoneOffset() * 60_000);
@@ -87,7 +95,10 @@ export class MyEvents {
       category: value.category.trim(),
       location: value.location.trim(),
       startsAt: date.toISOString(),
-      price: value.price
+      schedule: value.schedule.trim(),
+      imageUrl: value.imageUrl,
+      videoUrl: value.videoUrl,
+      ticketTypes: value.ticketTypes
     };
     const request = id ? this.api.update(id, event) : this.api.create(event);
     this.busy.set(true);
@@ -106,13 +117,40 @@ export class MyEvents {
     });
   }
 
-  confirmDelete(event: ManagedEvent): void {
+  addTicketType(): void {
+    this.form.controls.ticketTypes.push(this.ticketGroup({ name: '', price: 150, capacity: 100 }));
+  }
+
+  upload(input: HTMLInputElement, field: 'imageUrl' | 'videoUrl'): void {
+    const file = input.files?.[0];
+    if (!file) return;
+
+    this.error.set('');
+    this.busy.set(true);
+    this.api.upload(file).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.busy.set(false))
+    ).subscribe({
+      next: url => this.form.controls[field].setValue(url),
+      error: error => this.error.set(error.error?.message || 'Could not upload the file.')
+    });
+  }
+
+  private ticketGroup(type: TicketType = { name: 'General admission', price: 150, capacity: 100 }) {
+    return this.builder.group({
+      name: [type.name, [Validators.required, Validators.pattern(/\S/), Validators.maxLength(60)]],
+      price: [type.price, [Validators.required, Validators.min(50), Validators.max(5000)]],
+      capacity: [type.capacity, [Validators.required, Validators.min(1), Validators.max(100000)]]
+    });
+  }
+
+  confirmDelete(event: EventItem): void {
     this.error.set('');
     this.status.set('');
     this.pendingDelete.set(event.id);
   }
 
-  remove(event: ManagedEvent): void {
+  remove(event: EventItem): void {
     if (this.busy() || this.pendingDelete() !== event.id) return;
     this.error.set('');
     this.busy.set(true);
