@@ -1,0 +1,31 @@
+<h2>Discussion</h2>
+
+@if (!user()) {
+  <p><a routerLink="/login" [queryParams]="{ returnUrl: '/events/' + eventId() }">Log in</a> to join the discussion.</p>
+} @else {
+  @for (message of discussion().messages; track message.id) {
+    <article [class.update]="message.isUpdate">
+      <p class="author">
+        <strong>{{ message.author }}</strong> · {{ message.isUpdate ? 'Event update' : message.role }} · {{ message.createdAt | date:'d MMM, h:mm a' }}
+      </p>
+      <p>{{ message.text }}</p>
+    </article>
+  } @empty {
+    <p>No messages yet. Start the conversation.</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="send()">
+    <mat-form-field appearance="outline">
+      <mat-label>Your message</mat-label>
+      <textarea matInput formControlName="text" rows="2" maxlength="1000"></textarea>
+    </mat-form-field>
+    @if (discussion().isOwner) {
+      <mat-checkbox formControlName="isUpdate">Send as an event update to registered attendees</mat-checkbox>
+    }
+    <button mat-flat-button type="submit" [disabled]="form.invalid">Send</button>
+  </form>
+}
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}

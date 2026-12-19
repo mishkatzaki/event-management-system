@@ -4,6 +4,7 @@ export interface Review {
   bookingId: string;
   rating: number;
   comment: string;
+  suggestions: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -13,6 +14,7 @@ export interface ReviewInput {
   bookingId: string;
   rating: number;
   comment: string;
+  suggestions: string;
 }
 
 export function averageRating(reviews: Review[]): number {

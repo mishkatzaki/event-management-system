@@ -9,7 +9,7 @@ import {
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { EventService } from '../../../core/service/event.service';
-import { EventItem } from '../../../models/event.model';
+import { EventItem, lowestPrice } from '../../../models/event.model';
 
 const dateRangeValidator: ValidatorFn = control => {
   const { fromDate, toDate } = control.value ?? {};
@@ -35,6 +35,7 @@ export class EventDiscovery {
   private readonly currentFilters = signal({
     query: '',
     category: 'All',
+    location: 'All',
     fromDate: '',
     toDate: ''
   });
@@ -43,6 +44,7 @@ export class EventDiscovery {
     {
       query: ['', Validators.maxLength(80)],
       category: ['All'],
+      location: ['All'],
       fromDate: [''],
       toDate: ['']
     },
@@ -55,8 +57,11 @@ export class EventDiscovery {
     )
   );
 
+  readonly locations = computed(() => [...new Set(this.events().map(event => event.location))].sort());
+  readonly lowestPrice = lowestPrice;
+
   readonly filteredEvents = computed(() => {
-    const { query, category, fromDate, toDate } = this.currentFilters();
+    const { query, category, location, fromDate, toDate } = this.currentFilters();
     const search = query.trim().toLocaleLowerCase();
 
     if (this.filtersForm.hasError('invalidDateRange')) {
@@ -70,11 +75,12 @@ export class EventDiscovery {
         event.location.toLocaleLowerCase().includes(search) ||
         event.category.toLocaleLowerCase().includes(search);
       const matchesCategory = category === 'All' || event.category === category;
+      const matchesLocation = location === 'All' || event.location === location;
       const date = formatDate(event.startsAt, 'yyyy-MM-dd', 'en-US');
       const matchesStart = !fromDate || date >= fromDate;
       const matchesEnd = !toDate || date <= toDate;
 
-      return matchesQuery && matchesCategory && matchesStart && matchesEnd;
+      return matchesQuery && matchesCategory && matchesLocation && matchesStart && matchesEnd;
     });
   });
 
@@ -105,7 +111,7 @@ export class EventDiscovery {
   }
 
   clearFilters(): void {
-    this.filtersForm.reset({ query: '', category: 'All', fromDate: '', toDate: '' });
+    this.filtersForm.reset({ query: '', category: 'All', location: 'All', fromDate: '', toDate: '' });
     this.filtersForm.markAsPristine();
     this.filtersForm.markAsUntouched();
   }

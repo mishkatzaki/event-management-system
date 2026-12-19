@@ -17,3 +17,8 @@ button, input, select {
 a {
   cursor: pointer;
 }
+
+@font-face {
+  font-family: Roboto;
+  src: local('Arial');
+}

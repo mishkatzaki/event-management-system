@@ -1,22 +1,24 @@
 {
   "name": "event-management-system",
   "version": "0.0.0",
- "scripts": {
-  "ng": "ng",
-  "start": "node server/server.js",
-  "client": "ng serve",
-  "dev": "nodemon server/server.js",
-  "build": "ng build",
-  "watch": "ng build --watch --configuration development",
-  "test": "ng test"
-},
+  "scripts": {
+    "ng": "ng",
+    "start": "node server/server.js",
+    "client": "ng serve",
+    "dev": "nodemon server/server.js",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test"
+  },
   "private": true,
   "packageManager": "npm@11.6.0",
   "dependencies": {
+    "@angular/cdk": "^21.2.14",
     "@angular/common": "^21.2.0",
     "@angular/compiler": "^21.2.0",
     "@angular/core": "^21.2.0",
     "@angular/forms": "^21.2.0",
+    "@angular/material": "^21.2.14",
     "@angular/platform-browser": "^21.2.0",
     "@angular/router": "^21.2.0",
     "bcryptjs": "^3.0.3",
@@ -26,6 +28,7 @@
     "express-session": "^1.19.0",
     "helmet": "^9.0.0",
     "mongoose": "^9.13.6",
+    "nodemailer": "^10.6.8",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

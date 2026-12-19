@@ -45,6 +45,9 @@
                 </div>
 
                 <p>{{ review.comment }}</p>
+                @if (review.suggestions) {
+                  <p>Suggestion: {{ review.suggestions }}</p>
+                }
 
                 <p class="review-date">
                   Last updated: {{ review.updatedAt | date:'d MMM y' }}
@@ -109,6 +112,9 @@
               @if (form.controls.comment.touched && form.controls.comment.invalid) {
                 <small class="error-message">Enter your feedback.</small>
               }
+
+              <label for="suggestions-{{ booking.id }}">Suggestions for improvement (optional)</label>
+              <textarea id="suggestions-{{ booking.id }}" formControlName="suggestions" rows="3" maxlength="1000"></textarea>
 
               <div class="form-actions">
                 <button type="submit" class="primary-button">

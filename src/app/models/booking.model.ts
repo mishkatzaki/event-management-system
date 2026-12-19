@@ -1,14 +1,9 @@
 import { EventItem } from './event.model';
 
-export interface TicketOption {
-  id: string;
-  label: string;
-  quantity: number;
-}
-
 export interface BookingInput {
   eventId: string;
-  ticketTypeId: string;
+  ticketType: string;
+  quantity: number;
   attendeeEmail: string;
   requestId: string;
 }

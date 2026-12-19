@@ -26,21 +26,24 @@ export class TicketRegistration {
   readonly saving = signal(false);
   readonly error = signal('');
   readonly hasEnded = hasEnded;
-  readonly options = this.bookings.ticketOptions;
 
   readonly form = inject(FormBuilder).nonNullable.group({
-    ticketTypeId: ['general', Validators.required],
+    ticketType: ['', Validators.required],
+    quantity: [1, [Validators.required, Validators.min(1), Validators.max(10), Validators.pattern(/^\d+$/)]],
     attendeeEmail: [this.auth.currentUser()?.email ?? '', [Validators.required, Validators.email, Validators.maxLength(254)]]
   });
 
-  private readonly selectedId = toSignal(this.form.controls.ticketTypeId.valueChanges, { initialValue: 'general' });
-  readonly selected = computed(() => this.options.find(option => option.id === this.selectedId())!);
-  readonly total = computed(() => (this.event()?.price ?? 0) * this.selected().quantity);
+  private readonly values = toSignal(this.form.valueChanges, { initialValue: this.form.value });
+  readonly total = computed(() => {
+    const type = this.event()?.ticketTypes.find(item => item.name === this.values().ticketType);
+    return (type?.price ?? 0) * (this.values().quantity ?? 0);
+  });
 
   constructor() {
     inject(EventService).getEvent(this.eventId).subscribe({
       next: event => {
         this.event.set(event);
+        this.form.controls.ticketType.setValue(event.ticketTypes[0].name);
         this.loading.set(false);
       },
       error: () => this.loading.set(false)

@@ -1,9 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { BookingService } from '../../core/service/booking.service';
+import { CampaignService } from '../../core/service/campaign.service';
+import { MessageService } from '../../core/service/message.service';
 import { Booking } from '../../models/booking.model';
+import { Promotion } from '../../models/campaign.model';
 import { hasEnded } from '../../models/event.model';
+import { EventUpdate } from '../../models/message.model';
 
 @Component({
   selector: 'app-dashboard',
@@ -12,10 +17,14 @@ import { hasEnded } from '../../models/event.model';
   styleUrls: ['../bookings/bookings.css', './dashboard.css']
 })
 export class Dashboard {
-  private readonly service = inject(BookingService);
+  private readonly bookingService = inject(BookingService);
+  private readonly messageService = inject(MessageService);
+  private readonly campaignService = inject(CampaignService);
 
   readonly hasEnded = hasEnded;
   readonly bookings = signal<Booking[]>([]);
+  readonly updates = signal<EventUpdate[]>([]);
+  readonly promotions = signal<Promotion[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
 
@@ -39,9 +48,15 @@ export class Dashboard {
   load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.service.listMine().subscribe({
-      next: bookings => {
-        this.bookings.set(bookings);
+    forkJoin({
+      bookings: this.bookingService.listMine(),
+      updates: this.messageService.getUpdates(),
+      promotions: this.campaignService.listMine()
+    }).subscribe({
+      next: result => {
+        this.bookings.set(result.bookings);
+        this.updates.set(result.updates);
+        this.promotions.set(result.promotions);
         this.loading.set(false);
       },
       error: () => {

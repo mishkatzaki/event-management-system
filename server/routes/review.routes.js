@@ -15,6 +15,7 @@ function formatReview(review) {
     bookingId: review.booking.toString(),
     rating: review.rating,
     comment: review.comment,
+    suggestions: review.suggestions,
     createdAt: review.createdAt,
     updatedAt: review.updatedAt
   };
@@ -63,7 +64,7 @@ router.get('/mine', requireAuth, async (req, res, next) => {
 
 router.post('/', requireAuth, async (req, res, next) => {
   try {
-    const { eventId, bookingId, rating, comment } = req.body || {};
+    const { eventId, bookingId, rating, comment, suggestions } = req.body || {};
 
     if (
       !mongoose.isValidObjectId(eventId) ||
@@ -108,7 +109,8 @@ router.post('/', requireAuth, async (req, res, next) => {
       booking: booking._id,
       user: req.user._id,
       rating,
-      comment: comment.trim()
+      comment: comment.trim(),
+      suggestions
     });
 
     res.status(201).json({ review: formatReview(review) });
@@ -129,7 +131,7 @@ router.put('/:id', requireAuth, async (req, res, next) => {
       return res.status(404).json({ message: 'Review not found' });
     }
 
-    const { rating, comment } = req.body || {};
+    const { rating, comment, suggestions } = req.body || {};
 
     if (!validReview(rating, comment)) {
       return res.status(400).json({
@@ -148,6 +150,7 @@ router.put('/:id', requireAuth, async (req, res, next) => {
 
     review.rating = rating;
     review.comment = comment.trim();
+    review.suggestions = suggestions;
 
     await review.save();
 

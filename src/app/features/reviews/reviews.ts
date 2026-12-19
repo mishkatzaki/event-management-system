@@ -34,6 +34,7 @@ export class Reviews {
   readonly form = inject(FormBuilder).nonNullable.group({
     rating: [5, [Validators.required, Validators.min(1), Validators.max(5)]],
     comment: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(1000)]],
+    suggestions: ['', Validators.maxLength(1000)],
   });
 
   constructor() {
@@ -97,7 +98,7 @@ export class Reviews {
   openForm(booking: Booking, review?: Review): void {
     this.activeBookingId.set(booking.id);
     this.editingReviewId.set(review?.id ?? '');
-    this.form.reset({ rating: review?.rating ?? 5, comment: review?.comment ?? '' });
+    this.form.reset({ rating: review?.rating ?? 5, comment: review?.comment ?? '', suggestions: review?.suggestions ?? '' });
     this.message.set('');
     this.error.set('');
   }
@@ -112,19 +113,9 @@ export class Reviews {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
 
-    const { rating, comment } = this.form.getRawValue();
+    const input = { eventId: booking.event.id, bookingId: booking.id, ...this.form.getRawValue() };
     const reviewId = this.editingReviewId();
-
-    const request$ = reviewId
-      ? this.reviewService.update(reviewId, rating, comment)
-      : this.reviewService.create(
-          {
-            eventId: booking.event.id,
-            bookingId: booking.id,
-            rating,
-            comment: comment.trim(),
-          },
-        );
+    const request$ = reviewId ? this.reviewService.update(reviewId, input) : this.reviewService.create(input);
 
     request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {

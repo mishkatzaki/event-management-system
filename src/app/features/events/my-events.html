@@ -29,9 +29,14 @@
         }
 
         <label for="event-category">Category</label>
-        <input id="event-category" formControlName="category" required maxlength="80">
+        <select id="event-category" formControlName="category" required>
+          <option value="">Choose a category</option>
+          @for (category of categories; track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
         @if (form.controls.category.touched && form.controls.category.invalid) {
-          <small>Enter a category of up to 80 characters.</small>
+          <small>Choose a category.</small>
         }
 
         <label for="event-location">Location</label>
@@ -46,11 +51,38 @@
           <small>Enter a start date and time.</small>
         }
 
-        <label for="event-price">Price (EGP)</label>
-        <input id="event-price" type="number" formControlName="price" required min="50" max="5000">
-        @if (form.controls.price.touched && form.controls.price.invalid) {
-          <small>Enter a price between 50 and 5,000 EGP.</small>
+        <label for="event-schedule">Schedule (optional)</label>
+        <textarea id="event-schedule" formControlName="schedule" maxlength="2000" rows="3" placeholder="6:00 PM Welcome"></textarea>
+
+        <label for="event-image">Image (optional)</label>
+        <input #image id="event-image" type="file" accept="image/jpeg,image/png,image/webp" (change)="upload(image, 'imageUrl')">
+        @if (form.controls.imageUrl.value) {
+          <p>Image uploaded. <button class="secondary" type="button" (click)="form.controls.imageUrl.setValue('')">Remove</button></p>
         }
+
+        <label for="event-video">Video (optional)</label>
+        <input #video id="event-video" type="file" accept="video/mp4,video/webm" (change)="upload(video, 'videoUrl')">
+        @if (form.controls.videoUrl.value) {
+          <p>Video uploaded. <button class="secondary" type="button" (click)="form.controls.videoUrl.setValue('')">Remove</button></p>
+        }
+
+        <h3>Ticket types</h3>
+        <div formArrayName="ticketTypes">
+          @for (group of form.controls.ticketTypes.controls; track group; let i = $index) {
+            <div class="ticket-type" [formGroupName]="i">
+              <label>Name<input formControlName="name" maxlength="60"></label>
+              <label>Price (EGP)<input type="number" formControlName="price" min="50" max="5000"></label>
+              <label>Tickets<input type="number" formControlName="capacity" min="1"></label>
+              @if (form.controls.ticketTypes.length > 1) {
+                <button class="secondary" type="button" (click)="form.controls.ticketTypes.removeAt(i)">Remove</button>
+              }
+            </div>
+          }
+        </div>
+        @if (form.controls.ticketTypes.touched && form.controls.ticketTypes.invalid) {
+          <small>Each ticket needs a name, a price from 50 to 5,000 EGP and a number of tickets.</small>
+        }
+        <p><button class="secondary" type="button" (click)="addTicketType()">Add ticket type</button></p>
 
         @if (error()) {
           <p role="alert">{{ error() }}</p>
@@ -76,7 +108,12 @@
     <article class="card">
       <h2>{{ event.title }}</h2>
       <p>{{ event.category }} · {{ event.location }}</p>
-      <p><time [attr.datetime]="event.startsAt">{{ event.startsAt | date:'medium' }}</time> · EGP {{ event.price }}</p>
+      <p><time [attr.datetime]="event.startsAt">{{ event.startsAt | date:'medium' }}</time></p>
+      <p>
+        @for (type of event.ticketTypes; track type.name) {
+          <span class="price">{{ type.name }}: EGP {{ type.price }}</span>
+        }
+      </p>
       <p class="description">{{ event.description }}</p>
       @if (!editorOpen()) {
         @if (pendingDelete() === event.id) {
@@ -92,6 +129,7 @@
           </div>
         } @else {
           <div class="actions">
+            <a class="button" [routerLink]="['/my-events', event.id]">Sales and promotion</a>
             <button class="secondary" type="button" [disabled]="busy()" (click)="openEditor(event)">Edit</button>
             <button class="danger" type="button" [disabled]="busy()" (click)="confirmDelete(event)">Delete</button>
           </div>

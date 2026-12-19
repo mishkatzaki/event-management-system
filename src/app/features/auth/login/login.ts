@@ -47,13 +47,7 @@ export class Login {
         this.loading.set(false);
 
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-
-        const safeReturnUrl = returnUrl &&
-          /^\/(dashboard|reviews|bookings(?:\/[^/?#]+)?|events\/[^/?#]+\/book)(?:\?[^#]*)?$/.test(returnUrl);
-
-        this.router.navigateByUrl(
-          safeReturnUrl ? returnUrl : '/profile'
-        );
+        this.router.navigateByUrl(returnUrl?.startsWith('/') ? returnUrl : '/profile');
       },
       error: (error) => {
         this.loading.set(false);
