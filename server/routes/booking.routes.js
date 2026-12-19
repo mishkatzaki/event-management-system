@@ -5,29 +5,9 @@ const { randomUUID } = require('crypto');
 const Booking = require('../models/Booking');
 const Event = require('../models/Event');
 const requireAuth = require('../middleware/requireAuth');
+const formatEvent = require('../utils/formatEvent');
 
 const router = express.Router();
-
-function formatEvent(event) {
-  const date = new Date(event.startsAt);
-
-  return {
-    id: event._id.toString(),
-    title: event.title,
-    description: event.description,
-    category: event.category,
-    location: event.location,
-    date: date.toISOString().slice(0, 10),
-    startTime: date.toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit'
-    }),
-    startsAt: date,
-    price: event.price,
-    currency: event.currency,
-    organizer: event.organizer?.fullName || 'Eventline'
-  };
-}
 
 function formatBooking(booking) {
   return {
@@ -56,7 +36,6 @@ async function findExistingBooking(userId, requestId) {
   return booking;
 }
 
-// Create booking
 router.post('/', requireAuth, async (req, res, next) => {
   try {
     const { eventId, ticketTypeId } = req.body || {};
@@ -78,7 +57,6 @@ router.post('/', requireAuth, async (req, res, next) => {
       return res.status(400).json({ message: 'A valid request ID is required' });
     }
 
-    // Return the original booking if this request was already processed.
     const existing = await findExistingBooking(req.user._id, requestId);
 
     if (existing) {
@@ -102,8 +80,8 @@ router.post('/', requireAuth, async (req, res, next) => {
       event: event._id,
       ticketTypeId,
       ticketType: ticketTypeId === 'pair'
-        ? 'Pair admission - 2 tickets'
-        : 'General admission - 1 ticket',
+        ? 'Pair admission'
+        : 'General admission',
       quantity,
       attendeeEmail: req.user.email,
       total,
@@ -121,7 +99,6 @@ router.post('/', requireAuth, async (req, res, next) => {
       booking: formatBooking(populated)
     });
   } catch (error) {
-    // Handle two identical requests arriving at nearly the same time.
     if (error.code === 11000) {
       try {
         const existing = await findExistingBooking(
@@ -141,7 +118,6 @@ router.post('/', requireAuth, async (req, res, next) => {
   }
 });
 
-// List current user's bookings
 router.get('/mine', requireAuth, async (req, res, next) => {
   try {
     const bookings = await Booking.find({ user: req.user._id })
@@ -161,7 +137,6 @@ router.get('/mine', requireAuth, async (req, res, next) => {
   }
 });
 
-// Get one booking, only if it belongs to the current user
 router.get('/:id', requireAuth, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {

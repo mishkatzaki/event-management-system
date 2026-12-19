@@ -52,15 +52,16 @@ describe('Shared navigation', () => {
 
     expect(links.map(link => link.textContent?.trim())).toEqual([
       'Discover',
+      'Dashboard',
       'My tickets',
       'Reviews',
       'Profile'
     ]);
 
-    expect(links[1].getAttribute('href')).toBe('/bookings?demo=1');
-    expect(links[1].getAttribute('aria-current')).toBe('page');
+    expect(links[2].getAttribute('href')).toBe('/bookings?demo=1');
+    expect(links[2].getAttribute('aria-current')).toBe('page');
     expect(links[0].getAttribute('href')).toBe('/events?demo=1');
-    expect(links[3].getAttribute('href')).toBe('/profile');
+    expect(links[4].getAttribute('href')).toBe('/profile');
 
     fixture.componentInstance.exitDemo();
 

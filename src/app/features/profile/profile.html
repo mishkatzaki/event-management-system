@@ -26,11 +26,11 @@
         Enter a valid email address.
       </small>
 
-      <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
-      <p class="success" *ngIf="successMessage">{{ successMessage }}</p>
+      <p class="error" *ngIf="errorMessage()">{{ errorMessage() }}</p>
+      <p class="success" *ngIf="successMessage()">{{ successMessage() }}</p>
 
-      <button type="submit" [disabled]="loading">
-        {{ loading ? 'Saving...' : 'Save Changes' }}
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Saving...' : 'Save Changes' }}
       </button>
     </form>
   </div>

@@ -11,13 +11,23 @@
       <p class="detail-category">{{ event.category }}</p>
       <h1>{{ event.title }}</h1>
       <section class="about"><h2>About the event</h2><p>{{ event.description }}</p></section>
+      <section class="about">
+        <h2>Ratings and reviews</h2>
+        @if (reviews().length) {
+          <p><strong>★ {{ rating() }} / 5</strong> · {{ reviews().length }} review{{ reviews().length === 1 ? '' : 's' }}</p>
+        }
+        @for (review of reviews(); track review.id) {
+          <p class="review">{{ '★'.repeat(review.rating) }}{{ '☆'.repeat(5 - review.rating) }} · {{ review.createdAt | date:'d MMM y' }}<br>{{ review.comment }}</p>
+        } @empty {
+          <p>No reviews yet.</p>
+        }
+      </section>
     </div>
     <aside class="info-card">
       <h2>Event information</h2>
       <dl><dt>When</dt><dd>{{ event.date | date:'d MMM y' }} · {{ event.startTime }}</dd><dt>Where</dt><dd>{{ event.location }}</dd></dl>
       <strong class="price">{{ event.price === 0 ? 'Free' : (event.price | currency:event.currency:'symbol':'1.0-0') }}</strong>
       <a [routerLink]="['/events', event.id, 'book']" queryParamsHandling="preserve" class="register-button">Register</a>
-      <a class="demo-link" [routerLink]="['/events', event.id, 'book']" [queryParams]="{demo: '1'}">Try a demo booking</a>
     </aside>
   </article>
 </main>

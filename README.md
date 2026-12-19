@@ -4,13 +4,11 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 ## Development server
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+1. Install the packages with `npm install`.
+2. Start MongoDB, then copy `.env.example` to `.env` and set your own values.
+3. Start the backend with `npm start` (port 3000).
+4. In a second terminal, start the Angular app with `npm run client`.
+5. Open `http://localhost:4200/`.
 
 ## Code scaffolding
 
