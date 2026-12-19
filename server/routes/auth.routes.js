@@ -60,35 +60,31 @@ router.post('/register', async (req, res, next) => {
 });
 
 router.post('/login', async (req, res, next) => {
-  try {
-    const { email, password } = req.body || {};
+  const { email, password } = req.body || {};
 
-    if (typeof email !== 'string' || typeof password !== 'string') {
-      return res.status(400).json({ message: 'Email and password are required' });
-    }
-
-    const user = await User.findOne({
-      email: email.trim().toLowerCase()
-    });
-
-    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-      return res.status(401).json({ message: 'Invalid email or password' });
-    }
-
-    req.session.regenerate((error) => {
-      if (error) return next(error);
-
-      req.session.userId = user._id.toString();
-
-      req.session.save((saveError) => {
-        if (saveError) return next(saveError);
-
-        return res.json({ user: safeUser(user) });
-      });
-    });
-  } catch (error) {
-    next(error);
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ message: 'Email and password are required' });
   }
+
+  const user = await User.findOne({
+    email: email.trim().toLowerCase()
+  });
+
+  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    return res.status(401).json({ message: 'Invalid email or password' });
+  }
+
+  req.session.regenerate((error) => {
+    if (error) return next(error);
+
+    req.session.userId = user._id.toString();
+
+    req.session.save((saveError) => {
+      if (saveError) return next(saveError);
+
+      return res.json({ user: safeUser(user) });
+    });
+  });
 });
 
 router.get('/me', requireAuth, (req, res) => {

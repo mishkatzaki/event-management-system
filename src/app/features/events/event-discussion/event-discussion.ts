@@ -1,33 +1,33 @@
-import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, input, signal } from '@angular/core';
-import { FormBuilder, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AsyncPipe, DatePipe } from '@angular/common';
+import { Component, Input, OnInit } from '@angular/core';
+import { FormControl, FormGroup, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { BehaviorSubject } from 'rxjs';
 import { AuthService } from '../../../core/service/auth.service';
 import { MessageService } from '../../../core/service/message.service';
 import { Discussion } from '../../../models/message.model';
 
 @Component({
   selector: 'app-event-discussion',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule],
+  imports: [AsyncPipe, DatePipe, ReactiveFormsModule, RouterLink, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule],
   templateUrl: './event-discussion.html',
   styleUrl: './event-discussion.css'
 })
 export class EventDiscussion implements OnInit {
-  private readonly service = inject(MessageService);
-  private readonly auth = inject(AuthService);
-  readonly user = this.auth.currentUser;
-  readonly eventId = input.required<string>();
-  readonly discussion = signal<Discussion>({ isOwner: false, messages: [] });
-  readonly error = signal('');
+  @Input({ required: true }) eventId = '';
+  readonly discussion = new BehaviorSubject<Discussion>({ isOwner: false, messages: [] });
+  readonly error = new BehaviorSubject('');
 
-  readonly form = inject(FormBuilder).nonNullable.group({
-    text: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(1000)]],
-    isUpdate: [false]
+  readonly form = new FormGroup({
+    text: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(1000)] }),
+    isUpdate: new FormControl(false, { nonNullable: true })
   });
+
+  constructor(readonly auth: AuthService, private service: MessageService) {}
 
   ngOnInit(): void {
     this.auth.loadCurrentUser().subscribe(user => {
@@ -36,9 +36,9 @@ export class EventDiscussion implements OnInit {
   }
 
   load(): void {
-    this.service.getDiscussion(this.eventId()).subscribe({
-      next: discussion => this.discussion.set(discussion),
-      error: () => this.error.set('The discussion could not be loaded.')
+    this.service.getDiscussion(this.eventId).subscribe({
+      next: discussion => this.discussion.next(discussion),
+      error: () => this.error.next('The discussion could not be loaded.')
     });
   }
 
@@ -46,13 +46,13 @@ export class EventDiscussion implements OnInit {
     if (this.form.invalid) return;
 
     const { text, isUpdate } = this.form.getRawValue();
-    this.error.set('');
-    this.service.post(this.eventId(), text, isUpdate).subscribe({
+    this.error.next('');
+    this.service.post(this.eventId, text, isUpdate).subscribe({
       next: () => {
         formView.resetForm();
         this.load();
       },
-      error: () => this.error.set('Your message could not be sent.')
+      error: () => this.error.next('Your message could not be sent.')
     });
   }
 }

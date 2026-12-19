@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { BehaviorSubject, forkJoin } from 'rxjs';
 import { BookingService } from '../../core/service/booking.service';
 import { CampaignService } from '../../core/service/campaign.service';
 import { MessageService } from '../../core/service/message.service';
@@ -17,51 +17,53 @@ import { EventUpdate } from '../../models/message.model';
   styleUrls: ['../bookings/bookings.css', './dashboard.css']
 })
 export class Dashboard {
-  private readonly bookingService = inject(BookingService);
-  private readonly messageService = inject(MessageService);
-  private readonly campaignService = inject(CampaignService);
-
   readonly hasEnded = hasEnded;
-  readonly bookings = signal<Booking[]>([]);
-  readonly updates = signal<EventUpdate[]>([]);
-  readonly promotions = signal<Promotion[]>([]);
-  readonly loading = signal(true);
-  readonly error = signal('');
+  readonly bookings = new BehaviorSubject<Booking[]>([]);
+  readonly updates = new BehaviorSubject<EventUpdate[]>([]);
+  readonly promotions = new BehaviorSubject<Promotion[]>([]);
+  readonly loading = new BehaviorSubject(true);
+  readonly error = new BehaviorSubject('');
 
-  readonly upcoming = computed(() =>
-    this.bookings()
-      .filter(booking => !hasEnded(booking.event))
-      .sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt))
-  );
-
-  readonly notifications = computed(() => [
-    ...this.upcoming().map(booking => `${booking.event.title} ${this.countdown(booking)}.`),
-    ...this.bookings()
-      .filter(booking => hasEnded(booking.event))
-      .map(booking => `${booking.event.title} has finished. You can share your review.`)
-  ]);
-
-  constructor() {
+  constructor(
+    private bookingService: BookingService,
+    private messageService: MessageService,
+    private campaignService: CampaignService
+  ) {
     this.load();
   }
 
+  upcoming() {
+    return this.bookings.value
+      .filter(booking => !hasEnded(booking.event))
+      .sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt));
+  }
+
+  notifications() {
+    return [
+      ...this.upcoming().map(booking => `${booking.event.title} ${this.countdown(booking)}.`),
+      ...this.bookings.value
+        .filter(booking => hasEnded(booking.event))
+        .map(booking => `${booking.event.title} has finished. You can share your review.`)
+    ];
+  }
+
   load(): void {
-    this.loading.set(true);
-    this.error.set('');
+    this.loading.next(true);
+    this.error.next('');
     forkJoin({
       bookings: this.bookingService.listMine(),
       updates: this.messageService.getUpdates(),
       promotions: this.campaignService.listMine()
     }).subscribe({
       next: result => {
-        this.bookings.set(result.bookings);
-        this.updates.set(result.updates);
-        this.promotions.set(result.promotions);
-        this.loading.set(false);
+        this.bookings.next(result.bookings);
+        this.updates.next(result.updates);
+        this.promotions.next(result.promotions);
+        this.loading.next(false);
       },
       error: () => {
-        this.error.set('Your dashboard could not be loaded. Please try again.');
-        this.loading.set(false);
+        this.error.next('Your dashboard could not be loaded. Please try again.');
+        this.loading.next(false);
       }
     });
   }

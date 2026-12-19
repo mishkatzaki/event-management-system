@@ -1,0 +1,8 @@
+.auth-container { display: grid; place-items: center; min-height: 85vh; padding: 30px 16px; }
+.auth-card { width: 100%; max-width: 440px; padding: 35px; }
+h1 { margin: 0 0 8px; text-align: center; }
+.subtitle, .footer-text { text-align: center; color: #64748b; }
+form { display: grid; gap: 10px; }
+.error { color: #dc2626; }
+.success { color: #15803d; }
+a { color: #2563eb; text-decoration: none; }

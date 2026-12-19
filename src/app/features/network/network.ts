@@ -1,23 +1,23 @@
-import { Component, inject, signal } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { NetworkService } from '../../core/service/network.service';
 import { Person } from '../../models/person.model';
 
 @Component({
   selector: 'app-network',
-  imports: [MatButtonModule, MatCardModule],
+  imports: [AsyncPipe, MatButtonModule, MatCardModule],
   templateUrl: './network.html',
   styleUrl: './network.css'
 })
 export class Network {
-  private readonly service = inject(NetworkService);
-  readonly people = signal<Person[]>([]);
-  readonly loading = signal(true);
-  readonly error = signal('');
+  readonly people = new BehaviorSubject<Person[]>([]);
+  readonly loading = new BehaviorSubject(true);
+  readonly error = new BehaviorSubject('');
 
-  constructor() {
+  constructor(private service: NetworkService) {
     this.update(this.service.getPeople());
   }
 
@@ -30,15 +30,15 @@ export class Network {
   }
 
   private update(request: Observable<Person[]>): void {
-    this.error.set('');
+    this.error.next('');
     request.subscribe({
       next: people => {
-        this.people.set(people);
-        this.loading.set(false);
+        this.people.next(people);
+        this.loading.next(false);
       },
       error: () => {
-        this.error.set('Your network could not be updated. Please try again.');
-        this.loading.set(false);
+        this.error.next('Your network could not be updated. Please try again.');
+        this.loading.next(false);
       }
     });
   }

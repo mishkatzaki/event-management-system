@@ -1,9 +1,9 @@
 <h2>Discussion</h2>
 
-@if (!user()) {
-  <p><a routerLink="/login" [queryParams]="{ returnUrl: '/events/' + eventId() }">Log in</a> to join the discussion.</p>
+@if (!(auth.currentUser | async)) {
+  <p><a routerLink="/login" [queryParams]="{ returnUrl: '/events/' + eventId }">Log in</a> to join the discussion.</p>
 } @else {
-  @for (message of discussion().messages; track message.id) {
+  @for (message of (discussion | async)?.messages; track message.id) {
     <article [class.update]="message.isUpdate">
       <p class="author">
         <strong>{{ message.author }}</strong> · {{ message.isUpdate ? 'Event update' : message.role }} · {{ message.createdAt | date:'d MMM, h:mm a' }}
@@ -19,13 +19,13 @@
       <mat-label>Your message</mat-label>
       <textarea matInput formControlName="text" rows="2" maxlength="1000"></textarea>
     </mat-form-field>
-    @if (discussion().isOwner) {
+    @if ((discussion | async)?.isOwner) {
       <mat-checkbox formControlName="isUpdate">Send as an event update to registered attendees</mat-checkbox>
     }
     <button mat-flat-button type="submit" [disabled]="form.invalid">Send</button>
   </form>
 }
 
-@if (error()) {
-  <p class="error" role="alert">{{ error() }}</p>
+@if (error | async) {
+  <p class="error" role="alert">{{ error | async }}</p>
 }
