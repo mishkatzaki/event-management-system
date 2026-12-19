@@ -33,8 +33,7 @@ interface UpdateProfileData {
 export class AuthService {
   private http = inject(HttpClient);
 
-  // Change this URL if the backend uses a different port.
-private readonly API_URL = '/api';
+  private readonly API_URL = '/api';
 
   private userSignal = signal<User | null>(null);
 

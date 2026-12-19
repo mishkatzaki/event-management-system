@@ -46,6 +46,12 @@
           <small>Enter a start date and time.</small>
         }
 
+        <label for="event-price">Price (EGP)</label>
+        <input id="event-price" type="number" formControlName="price" required min="50" max="5000">
+        @if (form.controls.price.touched && form.controls.price.invalid) {
+          <small>Enter a price between 50 and 5,000 EGP.</small>
+        }
+
         @if (error()) {
           <p role="alert">{{ error() }}</p>
         }
@@ -70,7 +76,7 @@
     <article class="card">
       <h2>{{ event.title }}</h2>
       <p>{{ event.category }} · {{ event.location }}</p>
-      <p><time [attr.datetime]="event.startsAt">{{ event.startsAt | date:'medium' }}</time></p>
+      <p><time [attr.datetime]="event.startsAt">{{ event.startsAt | date:'medium' }}</time> · EGP {{ event.price }}</p>
       <p class="description">{{ event.description }}</p>
       @if (!editorOpen()) {
         @if (pendingDelete() === event.id) {

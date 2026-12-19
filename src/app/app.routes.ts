@@ -45,6 +45,13 @@ export const routes: Routes = [
     runGuardsAndResolvers: 'paramsOrQueryParamsChange',
   },
   {
+    path: 'dashboard',
+    loadComponent: () =>
+      import('./features/dashboard/dashboard').then((module) => module.Dashboard),
+    canActivate: [bookingGuard],
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+  },
+  {
     path: 'bookings',
     loadComponent: () =>
       import('./features/bookings/my-bookings').then((module) => module.MyBookings),

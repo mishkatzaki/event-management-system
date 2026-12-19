@@ -86,16 +86,14 @@
           }
 
           @if (activeBookingId() === booking.id) {
-            <form class="review-form" (ngSubmit)="save(booking)">
+            <form class="review-form" [formGroup]="form" (ngSubmit)="save(booking)">
               <h3>{{ editingReviewId() ? 'Edit your review' : 'Write your review' }}</h3>
 
               <label for="rating-{{ booking.id }}">Your rating</label>
 
               <select
                 id="rating-{{ booking.id }}"
-                [ngModel]="draftRating()"
-                (ngModelChange)="draftRating.set($event)"
-                name="rating">
+                formControlName="rating">
                 <option [ngValue]="5">5 - Excellent</option>
                 <option [ngValue]="4">4 - Very good</option>
                 <option [ngValue]="3">3 - Good</option>
@@ -107,14 +105,15 @@
 
               <textarea
                 id="comment-{{ booking.id }}"
-                [ngModel]="draftComment()"
-                (ngModelChange)="draftComment.set($event)"
-                name="comment"
+                formControlName="comment"
                 rows="5"
                 maxlength="1000"
                 placeholder="Tell us about your experience..."
-                required>
-              </textarea>
+                required></textarea>
+
+              @if (form.controls.comment.touched && form.controls.comment.invalid) {
+                <small class="error-message">Enter your feedback.</small>
+              }
 
               <div class="form-actions">
                 <button type="submit" class="primary-button">

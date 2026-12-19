@@ -2,9 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, defer, map, of, throwError } from 'rxjs';
 
-import { Review, ReviewInput } from '../../models/review.model';
+import { Review, ReviewInput, averageRating } from '../../models/review.model';
 import { BookingService } from './booking.service';
-import { Booking } from '../../models/booking.model';
+import { eventStart } from '../../models/event.model';
 
 @Injectable({ providedIn: 'root' })
 export class ReviewService {
@@ -12,10 +12,9 @@ export class ReviewService {
   private readonly http = inject(HttpClient);
   private readonly bookings = inject(BookingService);
 
- private readonly url = '/api/reviews';
+  private readonly url = '/api/reviews';
   private readonly demoKey = 'eventline.demo.reviews.v1';
 
-  // Display reviews for an event
   getEventReviews(eventId: string, demo: boolean): Observable<Review[]> {
     return demo
       ? defer(() => of(
@@ -26,7 +25,6 @@ export class ReviewService {
         ).pipe(map(response => response.reviews));
   }
 
-  // Display reviews written by the attendee
   getMyReviews(demo: boolean): Observable<Review[]> {
     if (!demo) {
       return this.http.get<{ reviews: Review[] }>(
@@ -46,17 +44,6 @@ export class ReviewService {
     );
   }
 
-  // Check whether the event has finished
-  private hasEventEnded(booking: Booking): boolean {
-    const eventDate = new Date(
-      `${booking.event.date} ${booking.event.startTime}`
-    );
-
-    return !Number.isNaN(eventDate.getTime()) &&
-      eventDate.getTime() < Date.now();
-  }
-
-  // Create a review
   create(input: ReviewInput, demo: boolean): Observable<Review> {
 
     if (!Number.isInteger(input.rating) ||
@@ -86,7 +73,7 @@ export class ReviewService {
           throw new Error('You must have a confirmed booking.');
         }
 
-        if (!this.hasEventEnded(booking)) {
+        if (eventStart(booking.event).getTime() > Date.now()) {
           throw new Error('You can only review completed events.');
         }
 
@@ -119,7 +106,6 @@ export class ReviewService {
     );
   }
 
-  // Edit a review
   update(
     id: string,
     rating: number,
@@ -168,7 +154,6 @@ export class ReviewService {
     );
   }
 
-  // Delete a review
   delete(id: string, demo: boolean): Observable<void> {
 
     if (!demo) {
@@ -199,22 +184,10 @@ export class ReviewService {
     );
   }
 
-  // Calculate average event rating
   getAverageRating(eventId: string, demo: boolean): Observable<number> {
-    return this.getEventReviews(eventId, demo).pipe(
-      map(reviews => {
-        if (!reviews.length) return 0;
-
-        const total = reviews.reduce(
-          (sum, review) => sum + review.rating, 0
-        );
-
-        return Number((total / reviews.length).toFixed(1));
-      })
-    );
+    return this.getEventReviews(eventId, demo).pipe(map(averageRating));
   }
 
-  // Read demo reviews from browser storage
   private readDemo(): Review[] {
     const raw = localStorage.getItem(this.demoKey);
 

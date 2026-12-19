@@ -6,7 +6,7 @@ import { EventService } from './event.service';
 describe('Public event discovery API', () => {
   let http: HttpTestingController;
   let service: EventService;
-  const record = { id: 'one', title: 'Workshop', description: 'Learn design', category: 'Workshop', location: 'Cairo', startsAt: '2027-01-14T15:00:00Z' };
+  const record = { id: 'one', title: 'Workshop', description: 'Learn design', category: 'Workshop', location: 'Cairo', startsAt: '2027-01-14T15:00:00Z', price: 250 };
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
@@ -20,6 +20,7 @@ describe('Public event discovery API', () => {
       expect(events[0].id).toBe('one');
       expect(events[0].date).toBe('2027-01-14');
       expect(events[0].startTime).toBeTruthy();
+      expect(events[0].price).toBe(250);
     });
     http.expectOne('/api/events').flush({ events: [record] });
   });

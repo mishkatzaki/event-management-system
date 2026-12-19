@@ -68,8 +68,6 @@ Two existing events were updated and verified in MongoDB:
 | HCI Discussion | 150 EGP |
 | SW Design Discussion | 150 EGP |
 
-**Known limitation:** The event listing still displays these events as "Free". The database prices were updated, but the frontend price display has not yet been resolved.
-
 ### Booking management
 
 The Booking model stores the user, event, ticket type, quantity, attendee email, total, currency, status, ticket ID, and request ID.
@@ -116,8 +114,6 @@ Review validation checks booking ownership, event association, confirmed booking
 
 ## 6. Remaining Work
 
-- Resolve the frontend event listing showing "Free" despite the stored price.
-- Ensure the event creation and editing frontend sends a numeric price when custom pricing is required.
 - Test the complete event creation, booking, and review flows through the frontend.
 - Complete integration testing with the team.
 

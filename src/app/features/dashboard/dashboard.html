@@ -1,0 +1,66 @@
+<main class="booking-page">
+  <h1>My dashboard</h1>
+  <p class="subtitle">Your events, tickets and notifications.</p>
+
+  @if (demo()) {
+    <p class="demo-note">Demo dashboard · saved in this browser only.</p>
+  }
+
+  @if (loading()) {
+    <p role="status">Loading dashboard…</p>
+  } @else if (error()) {
+    <section class="panel empty">
+      <p class="error" role="alert">{{ error() }}</p>
+      <button class="secondary" type="button" (click)="load()">Try again</button>
+    </section>
+  } @else if (!bookings().length) {
+    <section class="panel empty">
+      <h2>No registered events yet</h2>
+      <p>Discover an event and book your place.</p>
+      <a class="primary" routerLink="/events" queryParamsHandling="preserve">Discover events</a>
+    </section>
+  } @else {
+    <section class="panel">
+      <h2>Notifications</h2>
+      <ul class="notifications">
+        @for (notification of notifications(); track $index) {
+          <li>{{ notification }}</li>
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h2>Upcoming events and digital tickets</h2>
+      <div class="tickets">
+        @for (booking of upcoming(); track booking.id) {
+          <article class="panel ticket">
+            <h3>{{ booking.event.title }}</h3>
+            <p>{{ booking.event.date | date:'d MMM y' }} · {{ booking.event.startTime }}<br>{{ booking.event.location }}</p>
+            <p>{{ booking.ticketType }} × {{ booking.quantity }}</p>
+            <p class="reference">Ticket ID<br><strong>{{ booking.ticketId }}</strong></p>
+            <a class="secondary" [routerLink]="['/bookings', booking.id]" queryParamsHandling="preserve" [attr.aria-label]="'View ticket: ' + booking.event.title">View ticket</a>
+          </article>
+        } @empty {
+          <p>You have no upcoming events.</p>
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2>Registered events</h2>
+      @for (booking of bookings(); track booking.id) {
+        <article class="panel booking-row">
+          <div>
+            <h3>{{ booking.event.title }}</h3>
+            <p class="subtitle">{{ booking.event.date | date:'d MMM y' }} · {{ booking.event.location }}</p>
+          </div>
+          @if (hasEnded(booking)) {
+            <a class="secondary" routerLink="/reviews" queryParamsHandling="preserve">Review event</a>
+          } @else {
+            <span class="status">UPCOMING</span>
+          }
+        </article>
+      }
+    </section>
+  }
+</main>

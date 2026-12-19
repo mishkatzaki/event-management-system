@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin, map } from 'rxjs';
 import { Booking } from '../../models/booking.model';
+import { eventStart } from '../../models/event.model';
 import { Review } from '../../models/review.model';
 import { BookingService } from '../../core/service/booking.service';
 import { ReviewService } from '../../core/service/review.service';
@@ -12,7 +13,7 @@ import { ReviewService } from '../../core/service/review.service';
 @Component({
   selector: 'app-reviews',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './reviews.html',
   styleUrl: './reviews.css',
 })
@@ -32,8 +33,10 @@ export class Reviews {
 
   readonly activeBookingId = signal('');
   readonly editingReviewId = signal('');
-  readonly draftRating = signal(5);
-  readonly draftComment = signal('');
+  readonly form = inject(FormBuilder).nonNullable.group({
+    rating: [5, [Validators.required, Validators.min(1), Validators.max(5)]],
+    comment: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(1000)]],
+  });
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((query) => {
@@ -93,9 +96,7 @@ export class Reviews {
   }
 
   hasEnded(booking: Booking): boolean {
-    const date = new Date(`${booking.event.date} ${booking.event.startTime}`);
-
-    return !Number.isNaN(date.getTime()) && date.getTime() < Date.now();
+    return eventStart(booking.event).getTime() <= Date.now();
   }
 
   reviewForBooking(bookingId: string): Review | undefined {
@@ -105,8 +106,7 @@ export class Reviews {
   openForm(booking: Booking, review?: Review): void {
     this.activeBookingId.set(booking.id);
     this.editingReviewId.set(review?.id ?? '');
-    this.draftRating.set(review?.rating ?? 5);
-    this.draftComment.set(review?.comment ?? '');
+    this.form.reset({ rating: review?.rating ?? 5, comment: review?.comment ?? '' });
     this.message.set('');
     this.error.set('');
   }
@@ -114,19 +114,15 @@ export class Reviews {
   cancelForm(): void {
     this.activeBookingId.set('');
     this.editingReviewId.set('');
-    this.draftRating.set(5);
-    this.draftComment.set('');
+    this.form.reset();
   }
 
   save(booking: Booking): void {
-    const rating = this.draftRating();
-    const comment = this.draftComment().trim();
-    const reviewId = this.editingReviewId();
+    this.form.markAllAsTouched();
+    if (this.form.invalid) return;
 
-    if (!comment || rating < 1 || rating > 5) {
-      this.error.set('Enter a comment and select a rating.');
-      return;
-    }
+    const { rating, comment } = this.form.getRawValue();
+    const reviewId = this.editingReviewId();
 
     const request$ = reviewId
       ? this.reviewService.update(reviewId, rating, comment, this.demo())
@@ -135,7 +131,7 @@ export class Reviews {
             eventId: booking.event.id,
             bookingId: booking.id,
             rating,
-            comment,
+            comment: comment.trim(),
           },
           this.demo(),
         );

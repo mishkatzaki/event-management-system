@@ -1,5 +1,5 @@
 
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -18,50 +18,48 @@ export class Login {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
-  errorMessage = '';
-  loading = false;
+  readonly errorMessage = signal('');
+  readonly loading = signal(false);
 
-  successMessage =
+  readonly successMessage = signal(
     this.route.snapshot.queryParamMap.get('registered') === '1'
       ? 'Account created successfully. You can now log in.'
-      : '';
+      : ''
+  );
 
   loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required]
   });
 
+  onSubmit(): void {
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
-onSubmit(): void {
-  this.errorMessage = '';
-  this.successMessage = '';
-
-  if (this.loginForm.invalid) {
-    this.loginForm.markAllAsTouched();
-    return;
-  }
-
-  this.loading = true;
-
-  this.authService.login(this.loginForm.getRawValue()).subscribe({
-    next: () => {
-      this.loading = false;
-
-      const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-
-      const safeReturnUrl = returnUrl &&
-        /^\/(bookings(?:\/[^/?#]+)?|events\/[^/?#]+\/book)(?:\?[^#]*)?$/.test(returnUrl);
-
-      this.router.navigateByUrl(
-        safeReturnUrl ? returnUrl : '/profile'
-      );
-    },
-    error: (error) => {
-      this.loading = false;
-      this.errorMessage =
-        error.error?.message || 'Invalid email or password.';
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
     }
-  });
-}
 
+    this.loading.set(true);
+
+    this.authService.login(this.loginForm.getRawValue()).subscribe({
+      next: () => {
+        this.loading.set(false);
+
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+
+        const safeReturnUrl = returnUrl &&
+          /^\/(dashboard|reviews|bookings(?:\/[^/?#]+)?|events\/[^/?#]+\/book)(?:\?[^#]*)?$/.test(returnUrl);
+
+        this.router.navigateByUrl(
+          safeReturnUrl ? returnUrl : '/profile'
+        );
+      },
+      error: (error) => {
+        this.loading.set(false);
+        this.errorMessage.set(error.error?.message || 'Invalid email or password.');
+      }
+    });
+  }
 }

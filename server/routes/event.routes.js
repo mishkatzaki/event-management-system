@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Event = require('../models/Event');
 const requireAuth = require('../middleware/requireAuth');
+const formatEvent = require('../utils/formatEvent');
 
 const router = express.Router();
 
@@ -32,21 +33,6 @@ function validPrice(price) {
     price <= 5000;
 }
 
-function formatEvent(event) {
-  return {
-    id: event._id.toString(),
-    title: event.title,
-    description: event.description,
-    category: event.category,
-    location: event.location,
-    startsAt: event.startsAt,
-    price: event.price,
-    currency: event.currency,
-    organizer: event.organizer?.fullName || 'Eventline'
-  };
-}
-
-// Public: list all events
 router.get('/', async (req, res, next) => {
   try {
     const events = await Event.find()
@@ -59,7 +45,6 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// Organizer: list own events
 router.get('/mine', requireAuth, requireOrganizer, async (req, res, next) => {
   try {
     const events = await Event.find({ organizer: req.user._id })
@@ -71,7 +56,6 @@ router.get('/mine', requireAuth, requireOrganizer, async (req, res, next) => {
   }
 });
 
-// Public: get one event
 router.get('/:id', async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -91,7 +75,6 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
-// Organizer: create event
 router.post('/', requireAuth, requireOrganizer, async (req, res, next) => {
   try {
     if (!validEvent(req.body)) {
@@ -123,7 +106,6 @@ router.post('/', requireAuth, requireOrganizer, async (req, res, next) => {
   }
 });
 
-// Organizer: update own event
 router.put('/:id', requireAuth, requireOrganizer, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -167,7 +149,6 @@ router.put('/:id', requireAuth, requireOrganizer, async (req, res, next) => {
   }
 });
 
-// Organizer: delete own event
 router.delete('/:id', requireAuth, requireOrganizer, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {

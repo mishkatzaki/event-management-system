@@ -1,5 +1,5 @@
 
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -18,9 +18,9 @@ export class Register {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  errorMessage = '';
-  successMessage = '';
-  loading = false;
+  readonly errorMessage = signal('');
+  readonly successMessage = signal('');
+  readonly loading = signal(false);
 
   registerForm = this.fb.nonNullable.group({
     fullName: ['', [Validators.required, Validators.minLength(3)]],
@@ -31,8 +31,8 @@ export class Register {
   });
 
   onSubmit(): void {
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
@@ -42,11 +42,11 @@ export class Register {
     const values = this.registerForm.getRawValue();
 
     if (values.password !== values.confirmPassword) {
-      this.errorMessage = 'Passwords do not match.';
+      this.errorMessage.set('Passwords do not match.');
       return;
     }
 
-    this.loading = true;
+    this.loading.set(true);
 
     this.authService.register({
       fullName: values.fullName,
@@ -55,16 +55,13 @@ export class Register {
       role: values.role
     }).subscribe({
       next: () => {
-        this.successMessage = 'Account created successfully. Please log in.';
-        this.loading = false;
-       this.router.navigate(['/login'], {
-  queryParams: { registered: '1' }
-});
+        this.successMessage.set('Account created successfully. Please log in.');
+        this.loading.set(false);
+        this.router.navigate(['/login'], { queryParams: { registered: '1' } });
       },
       error: (error) => {
-        this.errorMessage =
-          error.error?.message || 'Registration failed. Please try again.';
-        this.loading = false;
+        this.errorMessage.set(error.error?.message || 'Registration failed. Please try again.');
+        this.loading.set(false);
       }
     });
   }

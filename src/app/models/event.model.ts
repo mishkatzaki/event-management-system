@@ -4,10 +4,13 @@ export interface EventInput {
   category: string;
   location: string;
   startsAt: string;
+  price: number;
 }
 
 export interface ManagedEvent extends EventInput {
   id: string;
+  currency?: string;
+  organizer?: string;
 }
 
 export interface EventItem {
@@ -22,4 +25,9 @@ export interface EventItem {
   currency: string;
   organizer: string;
   imageUrl?: string;
+  startsAt?: string;
+}
+
+export function eventStart(event: EventItem): Date {
+  return new Date(event.startsAt ?? `${event.date} ${event.startTime}`);
 }

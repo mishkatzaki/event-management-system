@@ -9,7 +9,8 @@ export class EventService {
   private readonly url = '/api/events';
   private readonly options = { withCredentials: true };
 
-  getEvents(): Observable<EventItem[]> {
+  getEvents(demo = false): Observable<EventItem[]> {
+    if (demo) return this.http.get<EventItem[]>('/data/events.json');
     return this.http.get<Array<EventItem | ManagedEvent> | { events: Array<EventItem | ManagedEvent> }>(this.url).pipe(
       map(response => (Array.isArray(response) ? response : response.events).map(event => this.toEventItem(event))),
       catchError((error: HttpErrorResponse) => error.status === 0
@@ -18,7 +19,8 @@ export class EventService {
     );
   }
 
-  getEvent(id: string): Observable<EventItem | undefined> {
+  getEvent(id: string, demo = false): Observable<EventItem | undefined> {
+    if (demo) return this.getEvents(true).pipe(map(events => events.find(event => event.id === id)));
     return this.http.get<EventItem | ManagedEvent | { event: EventItem | ManagedEvent }>(`${this.url}/${encodeURIComponent(id)}`).pipe(
       map(response => this.toEventItem('event' in response ? response.event : response)),
       catchError((error: HttpErrorResponse) => error.status === 0
@@ -47,7 +49,7 @@ export class EventService {
     return this.http.delete<void>(`${this.url}/${encodeURIComponent(id)}`, this.options);
   }
 
-  private toEventItem(event: EventItem | ManagedEvent): EventItem {
+  toEventItem(event: EventItem | ManagedEvent): EventItem {
     if ('date' in event) return event;
 
     const startsAt = new Date(event.startsAt);
@@ -57,9 +59,9 @@ export class EventService {
       startTime: Number.isNaN(startsAt.getTime())
         ? ''
         : new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(startsAt),
-      price: 0,
-      currency: 'EGP',
-      organizer: 'Eventline'
+      price: event.price ?? 0,
+      currency: event.currency ?? 'EGP',
+      organizer: event.organizer ?? 'Eventline'
     };
   }
 }

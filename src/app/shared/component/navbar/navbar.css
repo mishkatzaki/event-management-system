@@ -3,7 +3,7 @@
 .brand { display: inline-flex; align-items: center; gap: 12px; justify-self: start; font-size: 18px; font-weight: 700; }
 .brand-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: #aec3ff; color: #142238; font-size: 22px; }
 .nav-links, .account-links { display: flex; align-items: center; gap: 12px; }
-.nav-links a { min-width: 112px; padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; text-align: center; white-space: nowrap; }
+.nav-links a { padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; text-align: center; white-space: nowrap; }
 .nav-links a:hover, .account-action:hover { background: #243654; }
 .nav-links a.active { background: #324d79; }
 .account-links { justify-self: end; gap: 10px; }
@@ -16,7 +16,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid #aec3ff; outline-offs
 @media (max-width: 1100px) {
   .navbar { gap: 16px; padding: 12px 24px; }
   .nav-links { gap: 4px; }
-  .nav-links a { min-width: auto; padding: 11px 12px; }
+  .nav-links a { padding: 11px 12px; }
   .role-badge { min-width: auto; }
 }
 @media (max-width: 800px) {
