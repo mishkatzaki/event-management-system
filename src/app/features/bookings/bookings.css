@@ -23,10 +23,8 @@ button:disabled { cursor: wait; opacity: .65; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #8daaff; outline-offset: 3px; }
 .error, .summary .error { color: #b42318; }
 small.error { display: block; margin-top: 8px; }
-.demo-note { padding: 10px 14px; border: 1px solid #d8e3fb; border-radius: 8px; color: #405579; background: #edf2ff; font-size: 13px; }
 .summary .payment-note { font-size: 12px; }
 .confirmation-page { padding-top: 100px; }
-.confirmation-page > .demo-note { max-width: 640px; margin: 0 auto 20px; }
 .confirmation { max-width: 640px; margin: auto; padding: 34px; }
 .confirmation h1 { margin: 24px 0 16px; }
 .confirmation h2 { margin: 0 0 10px; font-size: 18px; }

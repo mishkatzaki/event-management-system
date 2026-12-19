@@ -24,7 +24,9 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ['Organizer', 'Attendee'],
       required: true
-    }
+    },
+    bio: { type: String, trim: true, maxlength: 300, default: '' },
+    interests: { type: [String], default: [] }
   },
   { timestamps: true }
 );

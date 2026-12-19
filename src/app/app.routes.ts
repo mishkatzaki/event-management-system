@@ -5,8 +5,6 @@ import { Profile } from './features/profile/profile';
 import { authGuard } from './core/guard/auth.guard';
 import { organizerGuard } from './core/guard/organizer.guard';
 import { EventDiscovery } from './features/events/event-discovery/event-discovery';
-import { EventDetail } from './features/events/event-detail/event-detail';
-import { bookingGuard } from './core/guard/booking.guard';
 import { Reviews } from './features/reviews/reviews';
 
 export const routes: Routes = [
@@ -34,6 +32,16 @@ export const routes: Routes = [
     canActivate: [organizerGuard],
   },
   {
+    path: 'my-events/:id',
+    loadComponent: () => import('./features/events/event-sales/event-sales').then((module) => module.EventSales),
+    canActivate: [organizerGuard],
+  },
+  {
+    path: 'network',
+    loadComponent: () => import('./features/network/network').then((module) => module.Network),
+    canActivate: [authGuard],
+  },
+  {
     path: 'events',
     component: EventDiscovery,
   },
@@ -41,22 +49,19 @@ export const routes: Routes = [
     path: 'events/:id/book',
     loadComponent: () =>
       import('./features/bookings/ticket-registration').then((module) => module.TicketRegistration),
-    canActivate: [bookingGuard],
-    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+    canActivate: [authGuard],
   },
   {
     path: 'dashboard',
     loadComponent: () =>
       import('./features/dashboard/dashboard').then((module) => module.Dashboard),
-    canActivate: [bookingGuard],
-    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+    canActivate: [authGuard],
   },
   {
     path: 'bookings',
     loadComponent: () =>
       import('./features/bookings/my-bookings').then((module) => module.MyBookings),
-    canActivate: [bookingGuard],
-    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+    canActivate: [authGuard],
   },
   {
     path: 'bookings/:id',
@@ -64,17 +69,16 @@ export const routes: Routes = [
       import('./features/bookings/booking-confirmation').then(
         (module) => module.BookingConfirmation,
       ),
-    canActivate: [bookingGuard],
-    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+    canActivate: [authGuard],
   },
   {
     path: 'events/:id',
-    component: EventDetail,
+    loadComponent: () => import('./features/events/event-detail/event-detail').then((module) => module.EventDetail),
   },
   {
     path: 'reviews',
     component: Reviews,
-    canActivate: [bookingGuard],
+    canActivate: [authGuard],
   },
   {
     path: '**',

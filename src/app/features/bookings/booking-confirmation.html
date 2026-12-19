@@ -1,21 +1,20 @@
 <main class="booking-page confirmation-page">
-  @if (demo()) { <p class="demo-note">Demo booking · saved in this browser only. No payment is taken.</p> }
   @if (loading()) { <p role="status">Loading booking…</p> }
   @else if (booking(); as booking) {
     <article class="panel confirmation">
       <span class="status">CONFIRMED</span>
       <h1>You’re booked!</h1>
       <h2>{{ booking.event.title }}</h2>
-      <p class="subtitle">{{ booking.event.date | date:'d MMM y' }} · {{ booking.event.startTime }} · {{ booking.event.location }}</p>
+      <p class="subtitle">{{ booking.event.startsAt | date:'d MMM y · h:mm a' }} · {{ booking.event.location }}</p>
       <p class="reference">Ticket reference · <strong>{{ booking.ticketId }}</strong></p>
       <dl class="booking-info">
         <div><dt>Ticket type</dt><dd>{{ booking.ticketType }} × {{ booking.quantity }}</dd></div>
         <div><dt>Attendee email</dt><dd>{{ booking.attendeeEmail }}</dd></div>
-        <div><dt>Total</dt><dd>{{ booking.total === 0 ? 'Free' : (booking.total | currency:booking.currency:'code':'1.0-0') }}</dd></div>
+        <div><dt>Total</dt><dd>{{ booking.total | currency:booking.currency:'code':'1.0-0' }}</dd></div>
       </dl>
-      <div class="actions"><a class="primary" routerLink="/bookings" [queryParams]="demo() ? {demo: '1'} : {}">View my bookings</a><a class="secondary" routerLink="/events" queryParamsHandling="preserve">Discover more</a></div>
+      <div class="actions"><a class="primary" routerLink="/bookings">View my bookings</a><a class="secondary" routerLink="/events">Discover more</a></div>
     </article>
   } @else {
-    <section class="panel confirmation"><h1>Booking unavailable</h1><p>This booking could not be found or loaded.</p><a class="secondary" routerLink="/bookings" [queryParams]="demo() ? {demo: '1'} : {}">View my bookings</a></section>
+    <section class="panel confirmation"><h1>Booking unavailable</h1><p>This booking could not be found or loaded.</p><a class="secondary" routerLink="/bookings">View my bookings</a></section>
   }
 </main>

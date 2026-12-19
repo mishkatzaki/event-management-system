@@ -1,0 +1,48 @@
+<main class="page">
+  <h1>Network</h1>
+  <p>Connect with organizers and attendees from your events. Emails are shared after both sides connect.</p>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p role="status">Loading people…</p>
+  } @else {
+    <div class="people">
+      @for (person of people(); track person.id) {
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>{{ person.fullName }}</mat-card-title>
+            <mat-card-subtitle>{{ person.role }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <p>{{ person.bio }}</p>
+            @if (person.email) {
+              <a [href]="'mailto:' + person.email">{{ person.email }}</a>
+            }
+          </mat-card-content>
+          <mat-card-actions>
+            @switch (person.status) {
+              @case ('none') {
+                <button mat-flat-button type="button" (click)="connect(person)">Connect</button>
+              }
+              @case ('sent') {
+                <button mat-button type="button" (click)="remove(person)">Cancel request</button>
+              }
+              @case ('received') {
+                <button mat-flat-button type="button" (click)="connect(person)">Accept</button>
+                <button mat-button type="button" (click)="remove(person)">Decline</button>
+              }
+              @case ('connected') {
+                <button mat-button type="button" (click)="remove(person)">Remove connection</button>
+              }
+            }
+          </mat-card-actions>
+        </mat-card>
+      } @empty {
+        <p>No people yet. Book an event to meet other attendees.</p>
+      }
+    </div>
+  }
+</main>

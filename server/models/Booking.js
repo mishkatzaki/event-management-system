@@ -16,11 +16,6 @@ const bookingSchema = new mongoose.Schema({
     ref: 'Event',
     required: true
   },
-  ticketTypeId: {
-    type: String,
-    enum: ['general', 'pair'],
-    required: true
-  },
   ticketType: {
     type: String,
     required: true

@@ -24,29 +24,25 @@ function formatBooking(booking) {
   };
 }
 
-async function findExistingBooking(userId, requestId) {
-  const booking = await Booking.findOne({
-    user: userId,
-    requestId
-  }).populate({
-    path: 'event',
-    populate: { path: 'organizer', select: 'fullName' }
-  });
-
-  return booking;
-}
+const eventWithOrganizer = {
+  path: 'event',
+  populate: { path: 'organizer', select: 'fullName' }
+};
 
 router.post('/', requireAuth, async (req, res, next) => {
   try {
-    const { eventId, ticketTypeId } = req.body || {};
-    const requestId = req.get('Idempotency-Key') || req.body?.requestId;
+    const { eventId, ticketType, quantity, attendeeEmail, requestId } = req.body || {};
 
     if (!mongoose.isValidObjectId(eventId)) {
       return res.status(400).json({ message: 'Invalid event ID' });
     }
 
-    if (!['general', 'pair'].includes(ticketTypeId)) {
-      return res.status(400).json({ message: 'Invalid ticket type' });
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+      return res.status(400).json({ message: 'Choose between 1 and 10 tickets' });
+    }
+
+    if (typeof attendeeEmail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(attendeeEmail.trim())) {
+      return res.status(400).json({ message: 'A valid attendee email is required' });
     }
 
     if (
@@ -57,74 +53,61 @@ router.post('/', requireAuth, async (req, res, next) => {
       return res.status(400).json({ message: 'A valid request ID is required' });
     }
 
-    const existing = await findExistingBooking(req.user._id, requestId);
-
-    if (existing) {
-      return res.json({ booking: formatBooking(existing) });
-    }
-
-    const event = await Event.findById(eventId)
-      .populate('organizer', 'fullName');
+    const event = await Event.findById(eventId);
 
     if (!event) {
       return res.status(404).json({ message: 'Event not found' });
     }
 
-    const quantity = ticketTypeId === 'pair' ? 2 : 1;
-    const unitPrice = Number(event.price || 0);
-    const total = unitPrice * quantity;
+    if (event.startsAt <= new Date()) {
+      return res.status(400).json({ message: 'This event has ended. Registration is closed.' });
+    }
+
+    if (!event.salesOpen) {
+      return res.status(400).json({ message: 'Ticket sales are closed' });
+    }
+
+    const ticket = event.ticketTypes.find(type => type.name === ticketType);
+
+    if (!ticket) {
+      return res.status(400).json({ message: 'Invalid ticket type' });
+    }
 
     const booking = await Booking.create({
       ticketId: `TKT-${randomUUID()}`,
       user: req.user._id,
       event: event._id,
-      ticketTypeId,
-      ticketType: ticketTypeId === 'pair'
-        ? 'Pair admission'
-        : 'General admission',
+      ticketType,
       quantity,
-      attendeeEmail: req.user.email,
-      total,
-      currency: event.currency || 'EGP',
-      status: 'Confirmed',
-      requestId: requestId.trim()
+      attendeeEmail: attendeeEmail.trim(),
+      total: ticket.price * quantity,
+      currency: event.currency,
+      requestId
     });
 
-    const populated = await Booking.findById(booking._id).populate({
-      path: 'event',
-      populate: { path: 'organizer', select: 'fullName' }
-    });
+    const bookings = await Booking.find({ event: event._id, ticketType });
+    const sold = bookings.reduce((sum, item) => sum + item.quantity, 0);
 
-    return res.status(201).json({
-      booking: formatBooking(populated)
-    });
-  } catch (error) {
-    if (error.code === 11000) {
-      try {
-        const existing = await findExistingBooking(
-          req.user._id,
-          req.get('Idempotency-Key') || req.body?.requestId
-        );
-
-        if (existing) {
-          return res.json({ booking: formatBooking(existing) });
-        }
-      } catch (lookupError) {
-        return next(lookupError);
-      }
+    if (sold > ticket.capacity) {
+      await booking.deleteOne();
+      return res.status(409).json({ message: 'Not enough tickets left' });
     }
 
-    next(error);
+    await booking.populate(eventWithOrganizer);
+    res.status(201).json({ booking: formatBooking(booking) });
+  } catch (error) {
+    if (error.code !== 11000) return next(error);
+
+    const existing = await Booking.findOne({ user: req.user._id, requestId: req.body.requestId })
+      .populate(eventWithOrganizer);
+    res.json({ booking: formatBooking(existing) });
   }
 });
 
 router.get('/mine', requireAuth, async (req, res, next) => {
   try {
     const bookings = await Booking.find({ user: req.user._id })
-      .populate({
-        path: 'event',
-        populate: { path: 'organizer', select: 'fullName' }
-      })
+      .populate(eventWithOrganizer)
       .sort({ createdAt: -1 });
 
     res.json({
@@ -146,10 +129,7 @@ router.get('/:id', requireAuth, async (req, res, next) => {
     const booking = await Booking.findOne({
       _id: req.params.id,
       user: req.user._id
-    }).populate({
-      path: 'event',
-      populate: { path: 'organizer', select: 'fullName' }
-    });
+    }).populate(eventWithOrganizer);
 
     if (!booking || !booking.event) {
       return res.status(404).json({ message: 'Booking not found' });

@@ -37,7 +37,7 @@ The following backend components were added to support integration with the team
 The Event model stores:
 - Title, description, category, and location.
 - Event start date and time.
-- Price and currency.
+- Ticket types and currency.
 - Organizer reference.
 - Creation and update timestamps.
 
@@ -54,19 +54,8 @@ Organizer ownership is checked for event updates and deletion.
 
 ### Event pricing
 
-- Default price: 150 EGP.
-- Minimum price: 50 EGP.
-- Maximum price: 5,000 EGP.
-- Supplied prices are validated by the backend.
-- Updates preserve the existing price if no new price is supplied.
-- Currency is EGP.
-
-Two existing events were updated and verified in MongoDB:
-
-| Event | Stored price |
-|---|---:|
-| HCI Discussion | 150 EGP |
-| SW Design Discussion | 150 EGP |
+- Each event has one or more ticket types with a name, price and number of tickets.
+- Prices are between 50 and 5,000 EGP.
 
 ### Booking management
 
@@ -78,11 +67,11 @@ The Booking model stores the user, event, ticket type, quantity, attendee email,
 | GET | `/api/bookings/mine` | Authenticated |
 | GET | `/api/bookings/:id` | Authenticated, owner only |
 
-Booking totals are calculated using the event's stored price. General tickets represent one ticket, while pair tickets represent two. The backend uses the authenticated user's email and an idempotency key to help prevent duplicate bookings.
+Booking totals are calculated from the chosen ticket type and quantity. The backend saves the attendee email from the booking form, uses a request ID to prevent duplicate bookings, and rejects bookings for events that have ended.
 
 ### Review management
 
-The Review model stores the event, booking, user, attendee email, rating, comment, and timestamps.
+The Review model stores the event, booking, user, rating, comment, and timestamps.
 
 | Method | Endpoint | Access |
 |---|---|---|
@@ -102,23 +91,3 @@ Review validation checks booking ownership, event association, confirmed booking
 - Applied role checks to organizer-only event operations.
 - Applied ownership checks to protected booking and review operations.
 - Kept environment secrets in `.env`, which must not be committed.
-
-## 5. Verification Performed
-
-- MongoDB connection succeeded.
-- Backend health endpoint returned HTTP 200.
-- Public events endpoint returned HTTP 200.
-- Protected booking and review endpoints returned HTTP 401 when accessed without authentication, as expected.
-- JavaScript syntax checks passed for the Event, Booking, Review, and server files.
-- MongoDB confirmed that the two existing events have stored prices of 150 EGP.
-
-## 6. Remaining Work
-
-- Test the complete event creation, booking, and review flows through the frontend.
-- Complete integration testing with the team.
-
-## 7. Current Status
-
-Authentication and account functionality have been implemented. Shared backend support for events, bookings, reviews, and event pricing has been added.
-
-Basic backend connectivity, endpoint behavior, syntax, and database price updates have been verified. Full end-to-end integration testing remains outstanding.

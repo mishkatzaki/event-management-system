@@ -17,10 +17,6 @@ const reviewSchema = new mongoose.Schema({
     ref: 'User',
     required: true
   },
-  attendeeEmail: {
-    type: String,
-    required: true
-  },
   rating: {
     type: Number,
     required: true,
@@ -33,6 +29,12 @@ const reviewSchema = new mongoose.Schema({
     required: true,
     trim: true,
     maxlength: 2000
+  },
+  suggestions: {
+    type: String,
+    trim: true,
+    maxlength: 1000,
+    default: ''
   }
 }, { timestamps: true });
 

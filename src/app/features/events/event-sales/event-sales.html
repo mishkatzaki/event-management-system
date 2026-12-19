@@ -1,0 +1,91 @@
+<main class="page">
+  <a mat-button routerLink="/my-events">← My Events</a>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (event(); as event) {
+    <header>
+      <div>
+        <h1>{{ event.title }}</h1>
+        <p>{{ event.startsAt | date:'d MMM y · h:mm a' }} · {{ event.location }}</p>
+      </div>
+      <button mat-flat-button type="button" (click)="toggleSales(event)">
+        {{ event.salesOpen ? 'Close ticket sales' : 'Open ticket sales' }}
+      </button>
+    </header>
+
+    <mat-card appearance="outlined">
+      <h2>Ticket sales</h2>
+      <p>{{ ticketsSold() }} tickets sold · {{ revenue() | currency:event.currency:'code':'1.0-0' }} · updates every 5 seconds</p>
+      @for (type of sales(); track type.name) {
+        <p class="type">
+          <span>{{ type.name }} · {{ type.price | currency:event.currency:'code':'1.0-0' }}</span>
+          <span>{{ type.sold }} / {{ type.capacity }}</span>
+        </p>
+        <mat-progress-bar [value]="type.sold / type.capacity * 100" [attr.aria-label]="type.name + ' tickets sold'" />
+      }
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <h2>Registered attendees</h2>
+      <div class="table">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Ticket</th><th>Registered</th></tr></thead>
+          <tbody>
+            @for (booking of bookings(); track booking.id) {
+              <tr>
+                <td>{{ booking.attendee }}</td>
+                <td>{{ booking.attendeeEmail }}</td>
+                <td>{{ booking.ticketType }} × {{ booking.quantity }}</td>
+                <td>{{ booking.createdAt | date:'d MMM, h:mm a' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4">No registrations yet.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <h2>Email campaign</h2>
+      <p>Promote this event to users interested in {{ event.category }}.</p>
+      <form [formGroup]="form" (ngSubmit)="sendCampaign()">
+        <mat-form-field appearance="outline">
+          <mat-label>Subject</mat-label>
+          <input matInput formControlName="subject" maxlength="120">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Message</mat-label>
+          <textarea matInput formControlName="message" rows="3" maxlength="1000"></textarea>
+        </mat-form-field>
+        <button mat-flat-button type="submit" [disabled]="form.invalid || sending()">Send campaign</button>
+      </form>
+      @if (message()) {
+        <p role="status">{{ message() }}</p>
+      }
+
+      <h2>Campaign performance</h2>
+      <div class="table">
+        <table>
+          <thead><tr><th>Campaign</th><th>Sent</th><th>Recipients</th><th>Clicks</th><th>Bookings</th></tr></thead>
+          <tbody>
+            @for (campaign of campaigns(); track campaign.id) {
+              <tr>
+                <td>{{ campaign.subject }}</td>
+                <td>{{ campaign.createdAt | date:'d MMM' }}</td>
+                <td>{{ campaign.recipients }}</td>
+                <td>{{ campaign.clicks }}</td>
+                <td>{{ campaign.bookings }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5">No campaigns yet.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </mat-card>
+  }
+</main>

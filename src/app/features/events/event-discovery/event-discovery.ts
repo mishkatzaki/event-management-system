@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, formatDate } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -7,10 +7,9 @@ import {
   ValidatorFn,
   Validators
 } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { distinctUntilChanged, map } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { EventService } from '../../../core/service/event.service';
-import { EventItem } from '../../../models/event.model';
+import { EventItem, lowestPrice } from '../../../models/event.model';
 
 const dateRangeValidator: ValidatorFn = control => {
   const { fromDate, toDate } = control.value ?? {};
@@ -21,14 +20,12 @@ const dateRangeValidator: ValidatorFn = control => {
 
 @Component({
   selector: 'app-event-discovery',
-  standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './event-discovery.html',
   styleUrl: './event-discovery.css'
 })
 export class EventDiscovery {
   private readonly fb = inject(FormBuilder);
-  private readonly route = inject(ActivatedRoute);
   private readonly eventService = inject(EventService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -38,6 +35,7 @@ export class EventDiscovery {
   private readonly currentFilters = signal({
     query: '',
     category: 'All',
+    location: 'All',
     fromDate: '',
     toDate: ''
   });
@@ -46,6 +44,7 @@ export class EventDiscovery {
     {
       query: ['', Validators.maxLength(80)],
       category: ['All'],
+      location: ['All'],
       fromDate: [''],
       toDate: ['']
     },
@@ -58,8 +57,11 @@ export class EventDiscovery {
     )
   );
 
+  readonly locations = computed(() => [...new Set(this.events().map(event => event.location))].sort());
+  readonly lowestPrice = lowestPrice;
+
   readonly filteredEvents = computed(() => {
-    const { query, category, fromDate, toDate } = this.currentFilters();
+    const { query, category, location, fromDate, toDate } = this.currentFilters();
     const search = query.trim().toLocaleLowerCase();
 
     if (this.filtersForm.hasError('invalidDateRange')) {
@@ -73,10 +75,12 @@ export class EventDiscovery {
         event.location.toLocaleLowerCase().includes(search) ||
         event.category.toLocaleLowerCase().includes(search);
       const matchesCategory = category === 'All' || event.category === category;
-      const matchesStart = !fromDate || event.date >= fromDate;
-      const matchesEnd = !toDate || event.date <= toDate;
+      const matchesLocation = location === 'All' || event.location === location;
+      const date = formatDate(event.startsAt, 'yyyy-MM-dd', 'en-US');
+      const matchesStart = !fromDate || date >= fromDate;
+      const matchesEnd = !toDate || date <= toDate;
 
-      return matchesQuery && matchesCategory && matchesStart && matchesEnd;
+      return matchesQuery && matchesCategory && matchesLocation && matchesStart && matchesEnd;
     });
   });
 
@@ -85,19 +89,13 @@ export class EventDiscovery {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.currentFilters.set(this.filtersForm.getRawValue()));
 
-    this.route.queryParamMap
-      .pipe(
-        map(query => query.get('demo') === '1'),
-        distinctUntilChanged(),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(demo => this.loadEvents(demo));
+    this.loadEvents();
   }
 
-  loadEvents(demo: boolean): void {
+  loadEvents(): void {
     this.loading.set(true);
     this.eventService
-      .getEvents(demo)
+      .getEvents()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: events => {
@@ -113,16 +111,12 @@ export class EventDiscovery {
   }
 
   clearFilters(): void {
-    this.filtersForm.reset({ query: '', category: 'All', fromDate: '', toDate: '' });
+    this.filtersForm.reset({ query: '', category: 'All', location: 'All', fromDate: '', toDate: '' });
     this.filtersForm.markAsPristine();
     this.filtersForm.markAsUntouched();
   }
 
   trackEvent(_index: number, event: EventItem): string {
     return event.id;
-  }
-
-  hideImage(event: Event): void {
-    (event.target as HTMLImageElement).hidden = true;
   }
 }

@@ -16,7 +16,13 @@ describe('My Events', () => {
     category: 'Workshop',
     location: 'Room 4',
     startsAt: '2027-01-20T14:30:00.000Z',
-    price: 200
+    schedule: '',
+    imageUrl: '',
+    videoUrl: '',
+    ticketTypes: [{ name: 'VIP', price: 200, capacity: 50 }],
+    salesOpen: true,
+    currency: 'EGP',
+    organizer: 'Test User'
   };
   let http: HttpTestingController;
 
@@ -51,12 +57,15 @@ describe('My Events', () => {
       category: event.category,
       location: event.location,
       startsAt: event.startsAt,
-      price: event.price
+      schedule: '',
+      imageUrl: '',
+      videoUrl: '',
+      ticketTypes: [{ name: 'VIP', price: 200, capacity: 50 }]
     });
     page.save();
     const create = http.expectOne({ method: 'POST', url: `${api}/events` });
     expect(create.request.withCredentials).toBe(true);
-    const { id, ...input } = event;
+    const { id, currency, organizer: owner, salesOpen, ...input } = event;
     expect(create.request.body).toEqual(input);
     create.flush({ event }, { status: 201, statusText: 'Created' });
 

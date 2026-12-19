@@ -1,33 +1,44 @@
+export const CATEGORIES = ['Workshop', 'Meetup', 'Music', 'Conference', 'Sports', 'Art', 'Other'];
+
+export interface TicketType {
+  name: string;
+  price: number;
+  capacity: number;
+}
+
 export interface EventInput {
   title: string;
   description: string;
+  schedule: string;
   category: string;
   location: string;
   startsAt: string;
-  price: number;
+  imageUrl: string;
+  videoUrl: string;
+  ticketTypes: TicketType[];
 }
 
-export interface ManagedEvent extends EventInput {
+export interface EventItem extends EventInput {
   id: string;
-  currency?: string;
-  organizer?: string;
-}
-
-export interface EventItem {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  location: string;
-  date: string;
-  startTime: string;
-  price: number;
+  salesOpen: boolean;
   currency: string;
   organizer: string;
-  imageUrl?: string;
-  startsAt?: string;
 }
 
-export function eventStart(event: EventItem): Date {
-  return new Date(event.startsAt ?? `${event.date} ${event.startTime}`);
+export interface EventBooking {
+  id: string;
+  attendee: string;
+  attendeeEmail: string;
+  ticketType: string;
+  quantity: number;
+  total: number;
+  createdAt: string;
+}
+
+export function hasEnded(event: EventItem): boolean {
+  return new Date(event.startsAt).getTime() <= Date.now();
+}
+
+export function lowestPrice(event: EventItem): number {
+  return Math.min(...event.ticketTypes.map(type => type.price));
 }

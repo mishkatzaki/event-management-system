@@ -25,6 +25,8 @@ interface LoginData {
 interface UpdateProfileData {
   fullName: string;
   email: string;
+  bio: string;
+  interests: string[];
 }
 
 @Injectable({
@@ -106,6 +108,14 @@ export class AuthService {
     ).pipe(
       map(response => response.user),
       tap(user => this.userSignal.set(user))
+    );
+  }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<unknown> {
+    return this.http.put(
+      `${this.API_URL}/users/me/password`,
+      { currentPassword, newPassword },
+      { withCredentials: true }
     );
   }
 }

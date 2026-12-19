@@ -18,17 +18,11 @@
   color: #778398;
 }
 
-.demo-note,
 .success-message,
 .error-message {
   padding: 14px 18px;
   border-radius: 10px;
   margin-bottom: 20px;
-}
-
-.demo-note {
-  background: #edf2ff;
-  color: #36558a;
 }
 
 .success-message {

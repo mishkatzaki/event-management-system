@@ -1,6 +1,7 @@
 
 require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
 
+const path = require('path');
 const express = require('express');
 const session = require('express-session');
 const { MongoStore } = require('connect-mongo');
@@ -44,8 +45,24 @@ app.use('/api/users', require('./routes/user.routes'));
 app.use('/api/events', require('./routes/event.routes'));
 app.use('/api/bookings', require('./routes/booking.routes'));
 app.use('/api/reviews', require('./routes/review.routes'));
+app.use('/api/campaigns', require('./routes/campaign.routes'));
+app.use('/api/messages', require('./routes/message.routes'));
+app.use('/api/network', require('./routes/network.routes'));
+app.use('/api/uploads', require('./routes/upload.routes'));
+
+app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));
+
+const client = path.join(__dirname, '../dist/event-management-system/browser');
+app.use(express.static(client));
+app.use((req, res) => res.sendFile('index.html', { root: client }));
 
 app.use((error, req, res, next) => {
+  if (['ValidationError', 'CastError'].includes(error.name)) {
+    return res.status(400).json({ message: 'Invalid details' });
+  }
+  if (error.status === 413) {
+    return res.status(413).json({ message: 'The file is too large (50 MB maximum)' });
+  }
   console.error(error);
   res.status(500).json({ message: 'Internal server error' });
 });
