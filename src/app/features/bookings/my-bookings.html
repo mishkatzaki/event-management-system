@@ -1,19 +1,18 @@
 <main class="booking-page">
   <h1>My bookings</h1><p class="subtitle">Your event registrations, all in one place.</p>
-  @if (demo()) { <p class="demo-note">Demo bookings · saved in this browser only.</p> }
   @if (loading()) { <p role="status">Loading bookings…</p> }
   @else if (error()) { <section class="panel empty"><p class="error" role="alert">{{ error() }}</p><button class="secondary" (click)="load()">Try again</button></section> }
   @else {
     @for (booking of bookings(); track booking.id) {
       <article class="panel booking-row">
         <div><span class="status">CONFIRMED</span><h2>{{ booking.event.title }}</h2>
-          <p class="subtitle">{{ booking.event.date | date:'d MMM y' }} · {{ booking.event.startTime }} · {{ booking.event.location }}</p>
-          <p>{{ booking.ticketType }} × {{ booking.quantity }} · {{ booking.total === 0 ? 'Free' : (booking.total | currency:booking.currency:'code':'1.0-0') }}</p>
+          <p class="subtitle">{{ booking.event.startsAt | date:'d MMM y · h:mm a' }} · {{ booking.event.location }}</p>
+          <p>{{ booking.ticketType }} × {{ booking.quantity }} · {{ booking.total | currency:booking.currency:'code':'1.0-0' }}</p>
         </div>
-        <a class="secondary" [routerLink]="['/bookings', booking.id]" [queryParams]="demo() ? {demo: '1'} : {}" [attr.aria-label]="'View booking: ' + booking.event.title">View booking</a>
+        <a class="secondary" [routerLink]="['/bookings', booking.id]" [attr.aria-label]="'View booking: ' + booking.event.title">View booking</a>
       </article>
     } @empty {
-      <section class="panel empty"><h2>No bookings yet</h2><p>Discover an event and book your place.</p><a class="primary" routerLink="/events" queryParamsHandling="preserve">Discover events</a></section>
+      <section class="panel empty"><h2>No bookings yet</h2><p>Discover an event and book your place.</p><a class="primary" routerLink="/events">Discover events</a></section>
     }
   }
 </main>

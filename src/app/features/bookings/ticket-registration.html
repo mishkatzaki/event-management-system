@@ -1,6 +1,5 @@
 <main class="booking-page">
-  <a class="back-link" [routerLink]="['/events', event()?.id || '']" queryParamsHandling="preserve">← Back to event</a>
-  @if (demo()) { <p class="demo-note" role="status">Demo booking · saved in this browser only. No payment is taken.</p> }
+  <a class="back-link" [routerLink]="['/events', eventId]">← Back to event</a>
   @if (loading()) { <p role="status">Loading event…</p> }
   @else if (event(); as event) {
     <h1>Register for event</h1>
@@ -10,7 +9,7 @@
         <h2>Ticket selection</h2>
         <label for="ticket-type">Ticket type</label>
         <select id="ticket-type" formControlName="ticketTypeId" [attr.aria-invalid]="form.controls.ticketTypeId.invalid">
-          @for (option of options(); track option.id) { <option [value]="option.id">{{ option.label }}</option> }
+          @for (option of options; track option.id) { <option [value]="option.id">{{ option.label }} × {{ option.quantity }}</option> }
         </select>
         <label for="attendee-email">Attendee email</label>
         <input id="attendee-email" type="email" autocomplete="email" placeholder="you@example.com" formControlName="attendeeEmail"
@@ -21,14 +20,15 @@
       </section>
       <aside class="panel summary">
         <h2>Order summary</h2>
-        <p>{{ selected()?.label?.split(' - ')?.[0] }} × {{ selected()?.quantity }}</p>
-        <strong class="total">{{ total() === 0 ? 'Free' : (total() | currency:event.currency:'code':'1.0-0') }}</strong>
+        <p>{{ selected().label }} × {{ selected().quantity }}</p>
+        <strong class="total">{{ total() | currency:event.currency:'code':'1.0-0' }}</strong>
         <p class="payment-note">Simulated checkout. No payment is taken.</p>
+        @if (hasEnded(event)) { <p class="error">This event has ended. Registration is closed.</p> }
         @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-        <button class="primary" type="submit" [disabled]="saving()">{{ saving() ? 'Confirming…' : 'Confirm booking' }}</button>
+        <button class="primary" type="submit" [disabled]="saving() || hasEnded(event)">{{ saving() ? 'Confirming…' : 'Confirm booking' }}</button>
       </aside>
     </form>
   } @else {
-    <section class="panel empty"><h1>{{ error() ? 'Unable to load event' : 'Event not found' }}</h1><p>{{ error() || 'This event is no longer available.' }}</p><a class="secondary" routerLink="/events" queryParamsHandling="preserve">Back to Discover</a></section>
+    <section class="panel empty"><h1>Event not found</h1><p>This event is no longer available.</p><a class="secondary" routerLink="/events">Back to Discover</a></section>
   }
 </main>

@@ -1,30 +1,22 @@
 <nav class="navbar" aria-label="Main navigation">
-  <a
-    class="brand"
-    routerLink="/events"
-    [queryParams]="demo() ? { demo: '1' } : {}"
-    aria-label="Eventline"
-  >
+  <a class="brand" routerLink="/events" aria-label="Eventline">
     <span class="brand-icon" aria-hidden="true">E</span><span>Eventline</span>
   </a>
   <div class="nav-links">
     <a
       routerLink="/events"
-      [queryParams]="demo() ? { demo: '1' } : {}"
       routerLinkActive="active"
       ariaCurrentWhenActive="page"
       >Discover</a
     >
     <a
       routerLink="/dashboard"
-      [queryParams]="demo() ? { demo: '1' } : {}"
       routerLinkActive="active"
       ariaCurrentWhenActive="page"
       >Dashboard</a
     >
     <a
       routerLink="/bookings"
-      [queryParams]="demo() ? { demo: '1' } : {}"
       routerLinkActive="active"
       ariaCurrentWhenActive="page"
       title="View your event bookings"
@@ -32,7 +24,6 @@
     >
     <a
       routerLink="/reviews"
-      [queryParams]="demo() ? { demo: '1' } : {}"
       routerLinkActive="active"
       ariaCurrentWhenActive="page"
       >Reviews</a
@@ -45,16 +36,7 @@
     }
   </div>
   <div class="account-links">
-    @if (demo()) {
-      <button
-        class="role-badge"
-        type="button"
-        (click)="exitDemo()"
-        title="Exit demo and return to Discover"
-      >
-        Attendee demo <span aria-hidden="true">×</span>
-      </button>
-    } @else if (authService.currentUser(); as user) {
+    @if (authService.currentUser(); as user) {
       <span class="role-badge">{{ user.role }}</span>
       <button class="account-action" type="button" (click)="onLogout()">Logout</button>
     } @else {
@@ -72,7 +54,6 @@
         ariaCurrentWhenActive="page"
         >Register</a
       >
-      <button class="role-badge" type="button" (click)="startDemo()">Attendee demo</button>
     }
   </div>
 </nav>

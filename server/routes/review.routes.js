@@ -13,7 +13,6 @@ function formatReview(review) {
     id: review._id.toString(),
     eventId: review.event.toString(),
     bookingId: review.booking.toString(),
-    attendeeEmail: review.attendeeEmail,
     rating: review.rating,
     comment: review.comment,
     createdAt: review.createdAt,
@@ -108,7 +107,6 @@ router.post('/', requireAuth, async (req, res, next) => {
       event: event._id,
       booking: booking._id,
       user: req.user._id,
-      attendeeEmail: req.user.email,
       rating,
       comment: comment.trim()
     });

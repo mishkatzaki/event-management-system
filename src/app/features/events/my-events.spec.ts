@@ -16,7 +16,9 @@ describe('My Events', () => {
     category: 'Workshop',
     location: 'Room 4',
     startsAt: '2027-01-20T14:30:00.000Z',
-    price: 200
+    price: 200,
+    currency: 'EGP',
+    organizer: 'Test User'
   };
   let http: HttpTestingController;
 
@@ -56,7 +58,7 @@ describe('My Events', () => {
     page.save();
     const create = http.expectOne({ method: 'POST', url: `${api}/events` });
     expect(create.request.withCredentials).toBe(true);
-    const { id, ...input } = event;
+    const { id, currency, organizer: owner, ...input } = event;
     expect(create.request.body).toEqual(input);
     create.flush({ event }, { status: 201, statusText: 'Created' });
 

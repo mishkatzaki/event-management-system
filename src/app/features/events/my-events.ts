@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { EventService } from '../../core/service/event.service';
-import { ManagedEvent } from '../../models/event.model';
+import { EventItem } from '../../models/event.model';
 
 @Component({
   selector: 'app-my-events',
@@ -18,7 +18,7 @@ export class MyEvents {
   private readonly destroyRef = inject(DestroyRef);
   private readonly builder = inject(FormBuilder).nonNullable;
 
-  readonly events = signal<ManagedEvent[]>([]);
+  readonly events = signal<EventItem[]>([]);
   readonly loading = signal(false);
   readonly listError = signal('');
   readonly busy = signal(false);
@@ -53,7 +53,7 @@ export class MyEvents {
     });
   }
 
-  openEditor(event?: ManagedEvent): void {
+  openEditor(event?: EventItem): void {
     this.error.set('');
     this.status.set('');
     this.pendingDelete.set(null);
@@ -106,13 +106,13 @@ export class MyEvents {
     });
   }
 
-  confirmDelete(event: ManagedEvent): void {
+  confirmDelete(event: EventItem): void {
     this.error.set('');
     this.status.set('');
     this.pendingDelete.set(event.id);
   }
 
-  remove(event: ManagedEvent): void {
+  remove(event: EventItem): void {
     if (this.busy() || this.pendingDelete() !== event.id) return;
     this.error.set('');
     this.busy.set(true);

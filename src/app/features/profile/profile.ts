@@ -6,7 +6,6 @@ import { AuthService } from '../../core/service/auth.service';
 
 @Component({
   selector: 'app-profile',
-  standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './profile.html',
   styleUrl: './profile.css'

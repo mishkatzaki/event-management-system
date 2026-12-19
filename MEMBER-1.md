@@ -78,11 +78,11 @@ The Booking model stores the user, event, ticket type, quantity, attendee email,
 | GET | `/api/bookings/mine` | Authenticated |
 | GET | `/api/bookings/:id` | Authenticated, owner only |
 
-Booking totals are calculated using the event's stored price. General tickets represent one ticket, while pair tickets represent two. The backend uses the authenticated user's email and an idempotency key to help prevent duplicate bookings.
+Booking totals are calculated using the event's stored price. General tickets represent one ticket, while pair tickets represent two. The backend saves the attendee email from the booking form, uses a request ID to prevent duplicate bookings, and rejects bookings for events that have ended.
 
 ### Review management
 
-The Review model stores the event, booking, user, attendee email, rating, comment, and timestamps.
+The Review model stores the event, booking, user, rating, comment, and timestamps.
 
 | Method | Endpoint | Access |
 |---|---|---|

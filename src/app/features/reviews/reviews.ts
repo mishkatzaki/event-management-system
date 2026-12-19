@@ -1,18 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin, map } from 'rxjs';
 import { Booking } from '../../models/booking.model';
-import { eventStart } from '../../models/event.model';
+import { hasEnded } from '../../models/event.model';
 import { Review } from '../../models/review.model';
 import { BookingService } from '../../core/service/booking.service';
 import { ReviewService } from '../../core/service/review.service';
 
 @Component({
   selector: 'app-reviews',
-  standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './reviews.html',
   styleUrl: './reviews.css',
@@ -21,9 +20,8 @@ export class Reviews {
   private readonly bookingService = inject(BookingService);
   private readonly reviewService = inject(ReviewService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly route = inject(ActivatedRoute);
 
-  readonly demo = signal(false);
+  readonly hasEnded = hasEnded;
   readonly bookings = signal<Booking[]>([]);
   readonly reviews = signal<Review[]>([]);
   readonly eventRatings = signal<Record<string, number>>({});
@@ -39,10 +37,7 @@ export class Reviews {
   });
 
   constructor() {
-    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((query) => {
-      this.demo.set(query.get('demo') === '1');
-      this.load();
-    });
+    this.load();
   }
 
   load(): void {
@@ -50,8 +45,8 @@ export class Reviews {
     this.error.set('');
 
     forkJoin({
-      bookings: this.bookingService.listMine(this.demo()),
-      reviews: this.reviewService.getMyReviews(this.demo()),
+      bookings: this.bookingService.listMine(),
+      reviews: this.reviewService.getMyReviews(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -79,7 +74,7 @@ export class Reviews {
     forkJoin(
       ids.map((id) =>
         this.reviewService
-          .getAverageRating(id, this.demo())
+          .getAverageRating(id)
           .pipe(map((rating) => ({ id, rating }))),
       ),
     )
@@ -93,10 +88,6 @@ export class Reviews {
 
         this.eventRatings.set(ratings);
       });
-  }
-
-  hasEnded(booking: Booking): boolean {
-    return eventStart(booking.event).getTime() <= Date.now();
   }
 
   reviewForBooking(bookingId: string): Review | undefined {
@@ -125,7 +116,7 @@ export class Reviews {
     const reviewId = this.editingReviewId();
 
     const request$ = reviewId
-      ? this.reviewService.update(reviewId, rating, comment, this.demo())
+      ? this.reviewService.update(reviewId, rating, comment)
       : this.reviewService.create(
           {
             eventId: booking.event.id,
@@ -133,7 +124,6 @@ export class Reviews {
             rating,
             comment: comment.trim(),
           },
-          this.demo(),
         );
 
     request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -143,7 +133,7 @@ export class Reviews {
         this.load();
       },
       error: (err) => {
-        this.error.set(err.error?.message || err.message || 'Could not save review.');
+        this.error.set(err.error?.message || 'Could not save review.');
       },
     });
   }
@@ -154,7 +144,7 @@ export class Reviews {
     }
 
     this.reviewService
-      .delete(review.id, this.demo())
+      .delete(review.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -162,7 +152,7 @@ export class Reviews {
           this.load();
         },
         error: (err) => {
-          this.error.set(err.error?.message || err.message || 'Could not delete review.');
+          this.error.set(err.error?.message || 'Could not delete review.');
         },
       });
   }

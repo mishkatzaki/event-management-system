@@ -2,7 +2,6 @@ export interface Review {
   id: string;
   eventId: string;
   bookingId: string;
-  attendeeEmail: string;
   rating: number;
   comment: string;
   createdAt: string;

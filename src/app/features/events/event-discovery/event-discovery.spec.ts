@@ -5,11 +5,11 @@ import { EventDiscovery } from './event-discovery';
 import { EventService } from '../../../core/service/event.service';
 
 describe('Event discovery filters', () => {
-  const base = { description: '', location: 'Cairo', startTime: '5:00 PM', price: 0, currency: 'EGP', organizer: 'Eventline' };
+  const base = { description: '', location: 'Cairo', price: 0, currency: 'EGP', organizer: 'Eventline' };
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: EventService, useValue: { getEvents: () => of([
-      { ...base, id: 'one', title: 'Design Workshop', category: 'Workshop', date: '2027-01-14' },
-      { ...base, id: 'two', title: 'Music night', category: 'Music', date: '2027-01-28' }
+      { ...base, id: 'one', title: 'Design Workshop', category: 'Workshop', startsAt: '2027-01-14T12:00:00Z' },
+      { ...base, id: 'two', title: 'Music night', category: 'Music', startsAt: '2027-01-28T12:00:00Z' }
     ]) } }] });
   });
 
