@@ -3,16 +3,21 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const requireAuth = require('../middleware/requireAuth');
+const isEmail = require('../utils/isEmail');
 const safeUser = require('../utils/safeUser');
 
 const router = express.Router();
 
 router.post('/register', async (req, res, next) => {
   try {
-    const { fullName, email, password, role } = req.body;
+    const { fullName, email, password, role } = req.body || {};
 
-    if (!fullName?.trim() || !email?.trim() || !password) {
+    if (typeof fullName !== 'string' || !fullName.trim() || typeof password !== 'string') {
       return res.status(400).json({ message: 'All fields are required' });
+    }
+
+    if (!isEmail(email)) {
+      return res.status(400).json({ message: 'Enter a valid email address' });
     }
 
     if (password.length < 8) {
@@ -56,9 +61,9 @@ router.post('/register', async (req, res, next) => {
 
 router.post('/login', async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    if (!email?.trim() || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string') {
       return res.status(400).json({ message: 'Email and password are required' });
     }
 

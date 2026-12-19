@@ -108,7 +108,7 @@ describe('My Events', () => {
     const session = await vi.waitFor(() => http.expectOne(`${api}/auth/me`));
     session.flush(null, { status: 401, statusText: 'Unauthorized' });
     await navigation;
-    expect(TestBed.inject(Router).url).toBe('/login');
+    expect(TestBed.inject(Router).url).toBe('/login?returnUrl=%2Fmy-events');
     http.expectNone(`${api}/events/mine`);
   });
 });

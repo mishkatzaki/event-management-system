@@ -41,7 +41,9 @@ router.post('/:userId', async (req, res) => {
   const person = (await findPeople(req.user._id)).find(item => item.id === req.params.userId);
   if (!person) return res.status(404).json({ message: 'Person not found' });
 
-  if (person.status === 'none') await Connection.create({ from: req.user._id, to: person.id });
+  if (person.status === 'none') {
+    await Connection.updateOne({ from: req.user._id, to: person.id }, {}, { upsert: true });
+  }
   if (person.status === 'received') await Connection.updateOne({ from: person.id, to: req.user._id }, { accepted: true });
 
   res.json({ people: await findPeople(req.user._id) });

@@ -18,7 +18,6 @@ export class Register {
   private router = inject(Router);
 
   readonly errorMessage = signal('');
-  readonly successMessage = signal('');
   readonly loading = signal(false);
 
   registerForm = this.fb.nonNullable.group({
@@ -31,7 +30,6 @@ export class Register {
 
   onSubmit(): void {
     this.errorMessage.set('');
-    this.successMessage.set('');
 
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
@@ -54,7 +52,6 @@ export class Register {
       role: values.role
     }).subscribe({
       next: () => {
-        this.successMessage.set('Account created successfully. Please log in.');
         this.loading.set(false);
         this.router.navigate(['/login'], { queryParams: { registered: '1' } });
       },

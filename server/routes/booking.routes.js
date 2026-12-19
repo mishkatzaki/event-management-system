@@ -5,6 +5,7 @@ const { randomUUID } = require('crypto');
 const Booking = require('../models/Booking');
 const Event = require('../models/Event');
 const requireAuth = require('../middleware/requireAuth');
+const isEmail = require('../utils/isEmail');
 const formatEvent = require('../utils/formatEvent');
 
 const router = express.Router();
@@ -29,6 +30,22 @@ const eventWithOrganizer = {
   populate: { path: 'organizer', select: 'fullName' }
 };
 
+// Bookings are saved one at a time so that tickets cannot be oversold.
+let queue = Promise.resolve();
+
+function saveBooking(data, capacity) {
+  const task = queue.then(async () => {
+    const existing = await Booking.findOne({ user: data.user, requestId: data.requestId });
+    if (existing) return existing;
+
+    const bookings = await Booking.find({ event: data.event, ticketType: data.ticketType });
+    const sold = bookings.reduce((sum, item) => sum + item.quantity, 0);
+    return sold + data.quantity > capacity ? null : Booking.create(data);
+  });
+  queue = task.catch(() => {});
+  return task;
+}
+
 router.post('/', requireAuth, async (req, res, next) => {
   try {
     const { eventId, ticketType, quantity, attendeeEmail, requestId } = req.body || {};
@@ -41,7 +58,7 @@ router.post('/', requireAuth, async (req, res, next) => {
       return res.status(400).json({ message: 'Choose between 1 and 10 tickets' });
     }
 
-    if (typeof attendeeEmail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(attendeeEmail.trim())) {
+    if (!isEmail(attendeeEmail)) {
       return res.status(400).json({ message: 'A valid attendee email is required' });
     }
 
@@ -73,8 +90,9 @@ router.post('/', requireAuth, async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid ticket type' });
     }
 
-    const booking = await Booking.create({
-      ticketId: `TKT-${randomUUID()}`,
+    const ticketId = `TKT-${randomUUID()}`;
+    const booking = await saveBooking({
+      ticketId,
       user: req.user._id,
       event: event._id,
       ticketType,
@@ -83,24 +101,16 @@ router.post('/', requireAuth, async (req, res, next) => {
       total: ticket.price * quantity,
       currency: event.currency,
       requestId
-    });
+    }, ticket.capacity);
 
-    const bookings = await Booking.find({ event: event._id, ticketType });
-    const sold = bookings.reduce((sum, item) => sum + item.quantity, 0);
-
-    if (sold > ticket.capacity) {
-      await booking.deleteOne();
+    if (!booking) {
       return res.status(409).json({ message: 'Not enough tickets left' });
     }
 
     await booking.populate(eventWithOrganizer);
-    res.status(201).json({ booking: formatBooking(booking) });
+    res.status(booking.ticketId === ticketId ? 201 : 200).json({ booking: formatBooking(booking) });
   } catch (error) {
-    if (error.code !== 11000) return next(error);
-
-    const existing = await Booking.findOne({ user: req.user._id, requestId: req.body.requestId })
-      .populate(eventWithOrganizer);
-    res.json({ booking: formatBooking(existing) });
+    next(error);
   }
 });
 

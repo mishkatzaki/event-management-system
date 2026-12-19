@@ -1,6 +1,9 @@
 const express = require('express');
 const Event = require('../models/Event');
 const Booking = require('../models/Booking');
+const Campaign = require('../models/Campaign');
+const Message = require('../models/Message');
+const Review = require('../models/Review');
 const requireAuth = require('../middleware/requireAuth');
 const requireOrganizer = require('../middleware/requireOrganizer');
 const formatEvent = require('../utils/formatEvent');
@@ -51,12 +54,28 @@ router.get('/:id/bookings', organizerOnly, findOwnEvent, async (req, res) => {
 });
 
 router.post('/', organizerOnly, async (req, res) => {
+  if (new Date(req.body?.startsAt) <= new Date()) {
+    return res.status(400).json({ message: 'Choose a start date in the future' });
+  }
+
   const event = await Event.create({ ...eventInput(req.body), organizer: req.user._id });
   res.status(201).json({ event: formatEvent(event) });
 });
 
 router.put('/:id', organizerOnly, findOwnEvent, async (req, res) => {
   req.event.set(eventInput(req.body));
+
+  const sold = {};
+  for (const booking of await Booking.find({ event: req.event._id })) {
+    sold[booking.ticketType] = (sold[booking.ticketType] || 0) + booking.quantity;
+  }
+  const keepsSoldTickets = Object.entries(sold).every(([name, quantity]) =>
+    req.event.ticketTypes.some(type => type.name === name && type.capacity >= quantity)
+  );
+  if (!keepsSoldTickets) {
+    return res.status(400).json({ message: 'Ticket types with bookings cannot be renamed, removed or set below the number sold' });
+  }
+
   await req.event.save();
   res.json({ event: formatEvent(req.event) });
 });
@@ -69,6 +88,9 @@ router.put('/:id/sales', organizerOnly, findOwnEvent, async (req, res) => {
 
 router.delete('/:id', organizerOnly, findOwnEvent, async (req, res) => {
   await req.event.deleteOne();
+  for (const model of [Booking, Campaign, Message, Review]) {
+    await model.deleteMany({ event: req.event._id });
+  }
   res.status(204).end();
 });
 

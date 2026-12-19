@@ -11,6 +11,9 @@ const connectDB = require('./config/db');
 
 const app = express();
 
+// Secure session cookies need this when the app is hosted behind a proxy.
+app.set('trust proxy', 1);
+
 app.use(helmet({
   contentSecurityPolicy: false
 }));
@@ -62,6 +65,9 @@ app.use((error, req, res, next) => {
   }
   if (error.status === 413) {
     return res.status(413).json({ message: 'The file is too large (50 MB maximum)' });
+  }
+  if (error.status >= 400 && error.status < 500) {
+    return res.status(error.status).json({ message: 'Invalid request' });
   }
   console.error(error);
   res.status(500).json({ message: 'Internal server error' });
