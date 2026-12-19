@@ -117,7 +117,7 @@
       <p class="description">{{ event.description }}</p>
       @if (!editorOpen()) {
         @if (pendingDelete() === event.id) {
-          <p>Delete {{ event.title }}?</p>
+          <p>Delete {{ event.title }}? Its bookings, reviews and messages are deleted too.</p>
           @if (error()) {
             <p role="alert">{{ error() }}</p>
           }

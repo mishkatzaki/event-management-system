@@ -88,6 +88,12 @@ export class MyEvents {
       return;
     }
 
+    const names = value.ticketTypes.map(type => type.name.trim());
+    if (new Set(names).size !== names.length) {
+      this.error.set('Each ticket type needs a different name.');
+      return;
+    }
+
     const id = this.editingId();
     const event = {
       title: value.title.trim(),
@@ -140,7 +146,7 @@ export class MyEvents {
     return this.builder.group({
       name: [type.name, [Validators.required, Validators.pattern(/\S/), Validators.maxLength(60)]],
       price: [type.price, [Validators.required, Validators.min(50), Validators.max(5000)]],
-      capacity: [type.capacity, [Validators.required, Validators.min(1), Validators.max(100000)]]
+      capacity: [type.capacity, [Validators.required, Validators.min(1), Validators.max(100000), Validators.pattern(/^\d+$/)]]
     });
   }
 
@@ -170,6 +176,7 @@ export class MyEvents {
   private errorMessage(error: unknown, fallback: string): string {
     if (!(error instanceof HttpErrorResponse)) return fallback;
     if (error.status === 0) return 'Could not reach the event server.';
+    if (error.status === 400) return error.error?.message || fallback;
     if (error.status === 401) return 'Your session has expired. Log in again.';
     if (error.status === 403) return 'You do not have permission to manage this event.';
     if (error.status === 404) return 'This event is unavailable.';

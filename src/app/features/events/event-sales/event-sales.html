@@ -52,7 +52,7 @@
     <mat-card appearance="outlined">
       <h2>Email campaign</h2>
       <p>Promote this event to users interested in {{ event.category }}.</p>
-      <form [formGroup]="form" (ngSubmit)="sendCampaign()">
+      <form #formView="ngForm" [formGroup]="form" (ngSubmit)="sendCampaign(formView)">
         <mat-form-field appearance="outline">
           <mat-label>Subject</mat-label>
           <input matInput formControlName="subject" maxlength="120">
