@@ -26,3 +26,4 @@ Thumbs.db
 .env
 cookies.txt
 .vscode/
+server/uploads/

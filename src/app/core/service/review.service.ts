@@ -24,8 +24,8 @@ export class ReviewService {
       .pipe(map(response => response.review));
   }
 
-  update(id: string, rating: number, comment: string): Observable<Review> {
-    return this.http.put<{ review: Review }>(`${this.url}/${id}`, { rating, comment }, this.options)
+  update(id: string, input: ReviewInput): Observable<Review> {
+    return this.http.put<{ review: Review }>(`${this.url}/${id}`, input, this.options)
       .pipe(map(response => response.review));
   }
 

@@ -28,6 +28,7 @@
       ariaCurrentWhenActive="page"
       >Reviews</a
     >
+    <a routerLink="/network" routerLinkActive="active" ariaCurrentWhenActive="page">Network</a>
     <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">Profile</a>
     @if (authService.currentUser()?.role === 'Organizer') {
       <a routerLink="/my-events" routerLinkActive="active" ariaCurrentWhenActive="page"

@@ -23,4 +23,4 @@ Attendees register for an event, select a ticket type, confirm the booking and v
 | GET | `/api/bookings/mine` | `{ "bookings": Booking[] }` |
 | GET | `/api/bookings/:id` | `{ "booking": Booking }` |
 
-POST sends `{ eventId, ticketTypeId, attendeeEmail, requestId }`. Ticket types are `general` (one ticket) and `pair` (two tickets). The server calculates the total and rejects bookings for events that have ended. Sending the same `requestId` again returns the original booking.
+POST sends `{ eventId, ticketType, quantity, attendeeEmail, requestId }`. The organizer sets the ticket types, prices and number of tickets. The server calculates the total and rejects the booking if the event has ended, sales are closed or the tickets are sold out. Sending the same `requestId` again returns the original booking.

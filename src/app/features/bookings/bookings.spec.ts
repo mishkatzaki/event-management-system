@@ -16,7 +16,8 @@ describe('Member 4 booking flow', () => {
   const user = { id: 'attendee-1', fullName: 'Test Attendee', email: 'test@example.com', role: 'Attendee' };
   const event: EventItem = { id: 'event-1', title: 'Design Futures Workshop', description: 'Workshop',
     category: 'Workshop', startsAt: '2099-01-14T15:00:00Z', location: 'Cairo',
-    price: 150, currency: 'EGP', organizer: 'Eventline' };
+    schedule: '', imageUrl: '', videoUrl: '', salesOpen: true,
+    ticketTypes: [{ name: 'General', price: 150, capacity: 10 }, { name: 'VIP', price: 300, capacity: 5 }], currency: 'EGP', organizer: 'Eventline' };
   const booking: Booking = { id: 'booking-1', ticketId: 'EL-12345', event, ticketType: 'Pair admission',
     quantity: 2, total: 300, currency: 'EGP', attendeeEmail: user.email, status: 'Confirmed', createdAt: '2026-12-14T12:00:00Z' };
   let http: HttpTestingController;
@@ -43,13 +44,13 @@ describe('Member 4 booking flow', () => {
     http.expectNone({ method: 'POST', url: `${api}/bookings` });
     harness.detectChanges();
     expect(harness.routeNativeElement?.textContent).toContain('Enter a valid email address.');
-    page.form.setValue({ ticketTypeId: 'pair', attendeeEmail: user.email });
+    page.form.setValue({ ticketType: 'VIP', quantity: 2, attendeeEmail: user.email });
     TestBed.tick();
-    expect(page.total()).toBe(300);
+    expect(page.total()).toBe(600);
     page.confirm(); page.confirm();
     const request = http.expectOne({ method: 'POST', url: `${api}/bookings` });
     expect(request.request.withCredentials).toBe(true);
-    expect(request.request.body).toEqual({ eventId: event.id, ticketTypeId: 'pair', attendeeEmail: user.email, requestId: expect.any(String) });
+    expect(request.request.body).toEqual({ eventId: event.id, ticketType: 'VIP', quantity: 2, attendeeEmail: user.email, requestId: expect.any(String) });
     expect(request.request.body.total).toBeUndefined();
     request.flush({ booking }, { status: 201, statusText: 'Created' });
     (await vi.waitFor(() => http.expectOne(`${api}/bookings/booking-1`))).flush({ booking });

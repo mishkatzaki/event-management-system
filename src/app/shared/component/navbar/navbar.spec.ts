@@ -55,13 +55,14 @@ describe('Shared navigation', () => {
       'Dashboard',
       'My tickets',
       'Reviews',
+      'Network',
       'Profile'
     ]);
 
     expect(links[2].getAttribute('href')).toBe('/bookings');
     expect(links[2].getAttribute('aria-current')).toBe('page');
     expect(links[0].getAttribute('href')).toBe('/events');
-    expect(links[4].getAttribute('href')).toBe('/profile');
+    expect(links[5].getAttribute('href')).toBe('/profile');
   });
 
   it('only exposes organizer management to organizers and preserves logout', async () => {

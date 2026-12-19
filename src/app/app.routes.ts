@@ -5,7 +5,6 @@ import { Profile } from './features/profile/profile';
 import { authGuard } from './core/guard/auth.guard';
 import { organizerGuard } from './core/guard/organizer.guard';
 import { EventDiscovery } from './features/events/event-discovery/event-discovery';
-import { EventDetail } from './features/events/event-detail/event-detail';
 import { Reviews } from './features/reviews/reviews';
 
 export const routes: Routes = [
@@ -31,6 +30,16 @@ export const routes: Routes = [
     path: 'my-events',
     loadComponent: () => import('./features/events/my-events').then((module) => module.MyEvents),
     canActivate: [organizerGuard],
+  },
+  {
+    path: 'my-events/:id',
+    loadComponent: () => import('./features/events/event-sales/event-sales').then((module) => module.EventSales),
+    canActivate: [organizerGuard],
+  },
+  {
+    path: 'network',
+    loadComponent: () => import('./features/network/network').then((module) => module.Network),
+    canActivate: [authGuard],
   },
   {
     path: 'events',
@@ -64,7 +73,7 @@ export const routes: Routes = [
   },
   {
     path: 'events/:id',
-    component: EventDetail,
+    loadComponent: () => import('./features/events/event-detail/event-detail').then((module) => module.EventDetail),
   },
   {
     path: 'reviews',

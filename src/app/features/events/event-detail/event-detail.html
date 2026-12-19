@@ -5,10 +5,16 @@
 
   <article class="detail-shell" *ngIf="!loading() && event() as event">
     <div class="detail-main">
-      <div class="detail-image" [class.workshop]="event.category === 'Workshop'" [class.meetup]="event.category === 'Meetup'" [class.music]="event.category === 'Music'"></div>
+      <div class="detail-image" [class.workshop]="event.category === 'Workshop'" [class.meetup]="event.category === 'Meetup'" [class.music]="event.category === 'Music'"><img *ngIf="event.imageUrl" [src]="event.imageUrl" [alt]="event.title"></div>
       <p class="detail-category">{{ event.category }}</p>
       <h1>{{ event.title }}</h1>
       <section class="about"><h2>About the event</h2><p>{{ event.description }}</p></section>
+      @if (event.videoUrl) {
+        <video controls preload="metadata" [src]="event.videoUrl"></video>
+      }
+      @if (event.schedule) {
+        <section class="about"><h2>Schedule</h2><p class="pre-line">{{ event.schedule }}</p></section>
+      }
       <section class="about">
         <h2>Ratings and reviews</h2>
         @if (reviews().length) {
@@ -16,17 +22,25 @@
         }
         @for (review of reviews(); track review.id) {
           <p class="review">{{ '★'.repeat(review.rating) }}{{ '☆'.repeat(5 - review.rating) }} · {{ review.createdAt | date:'d MMM y' }}<br>{{ review.comment }}</p>
+          @if (review.suggestions) {
+            <p>Suggestion: {{ review.suggestions }}</p>
+          }
         } @empty {
           <p>No reviews yet.</p>
         }
       </section>
+      <app-event-discussion [eventId]="event.id" />
     </div>
     <aside class="info-card">
       <h2>Event information</h2>
       <dl><dt>When</dt><dd>{{ event.startsAt | date:'d MMM y · h:mm a' }}</dd><dt>Where</dt><dd>{{ event.location }}</dd></dl>
-      <strong class="price">{{ event.price | currency:event.currency:'symbol':'1.0-0' }}</strong>
+      @for (type of event.ticketTypes; track type.name) {
+        <p>{{ type.name }}: <strong>{{ type.price | currency:event.currency:'code':'1.0-0' }}</strong></p>
+      }
       @if (hasEnded(event)) {
         <p>This event has ended.</p>
+      } @else if (!event.salesOpen) {
+        <p>Ticket sales are closed.</p>
       } @else {
         <a [routerLink]="['/events', event.id, 'book']" class="register-button">Register</a>
       }

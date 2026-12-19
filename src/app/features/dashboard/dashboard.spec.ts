@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { BookingService } from '../../core/service/booking.service';
+import { CampaignService } from '../../core/service/campaign.service';
+import { MessageService } from '../../core/service/message.service';
 import { Booking } from '../../models/booking.model';
 import { Dashboard } from './dashboard';
 
@@ -16,7 +18,12 @@ describe('Attendee dashboard', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: BookingService, useValue: { listMine } }]
+      providers: [
+        provideRouter([]),
+        { provide: BookingService, useValue: { listMine } },
+        { provide: MessageService, useValue: { getUpdates: () => of([{ eventId: 'next', eventTitle: 'Event next', text: 'New hall' }]) } },
+        { provide: CampaignService, useValue: { listMine: () => of([]) } }
+      ]
     });
   });
 
@@ -35,6 +42,7 @@ describe('Attendee dashboard', () => {
       'Event later starts in 5 days.',
       'Event past has finished. You can share your review.'
     ]);
+    expect(text).toContain('New hall');
     expect(text).toContain('TKT-next');
     expect(text).not.toContain('TKT-past');
     expect(text).toContain('Event past');

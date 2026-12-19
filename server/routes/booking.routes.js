@@ -31,14 +31,14 @@ const eventWithOrganizer = {
 
 router.post('/', requireAuth, async (req, res, next) => {
   try {
-    const { eventId, ticketTypeId, attendeeEmail, requestId } = req.body || {};
+    const { eventId, ticketType, quantity, attendeeEmail, requestId } = req.body || {};
 
     if (!mongoose.isValidObjectId(eventId)) {
       return res.status(400).json({ message: 'Invalid event ID' });
     }
 
-    if (!['general', 'pair'].includes(ticketTypeId)) {
-      return res.status(400).json({ message: 'Invalid ticket type' });
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+      return res.status(400).json({ message: 'Choose between 1 and 10 tickets' });
     }
 
     if (typeof attendeeEmail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(attendeeEmail.trim())) {
@@ -63,22 +63,35 @@ router.post('/', requireAuth, async (req, res, next) => {
       return res.status(400).json({ message: 'This event has ended. Registration is closed.' });
     }
 
-    const quantity = ticketTypeId === 'pair' ? 2 : 1;
+    if (!event.salesOpen) {
+      return res.status(400).json({ message: 'Ticket sales are closed' });
+    }
+
+    const ticket = event.ticketTypes.find(type => type.name === ticketType);
+
+    if (!ticket) {
+      return res.status(400).json({ message: 'Invalid ticket type' });
+    }
 
     const booking = await Booking.create({
       ticketId: `TKT-${randomUUID()}`,
       user: req.user._id,
       event: event._id,
-      ticketTypeId,
-      ticketType: ticketTypeId === 'pair'
-        ? 'Pair admission'
-        : 'General admission',
+      ticketType,
       quantity,
       attendeeEmail: attendeeEmail.trim(),
-      total: event.price * quantity,
+      total: ticket.price * quantity,
       currency: event.currency,
       requestId
     });
+
+    const bookings = await Booking.find({ event: event._id, ticketType });
+    const sold = bookings.reduce((sum, item) => sum + item.quantity, 0);
+
+    if (sold > ticket.capacity) {
+      await booking.deleteOne();
+      return res.status(409).json({ message: 'Not enough tickets left' });
+    }
 
     await booking.populate(eventWithOrganizer);
     res.status(201).json({ booking: formatBooking(booking) });

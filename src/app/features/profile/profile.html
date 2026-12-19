@@ -26,12 +26,37 @@
         Enter a valid email address.
       </small>
 
+      <label for="bio">About me</label>
+      <textarea id="bio" formControlName="bio" rows="3" maxlength="300"></textarea>
+
+      <label for="interests">Interests (used for event promotions)</label>
+      <select id="interests" formControlName="interests" multiple size="7">
+        <option *ngFor="let category of categories" [ngValue]="category">{{ category }}</option>
+      </select>
+      <p class="hint">Hold Ctrl to choose more than one.</p>
+
       <p class="error" *ngIf="errorMessage()">{{ errorMessage() }}</p>
       <p class="success" *ngIf="successMessage()">{{ successMessage() }}</p>
 
       <button type="submit" [disabled]="loading()">
         {{ loading() ? 'Saving...' : 'Save Changes' }}
       </button>
+    </form>
+
+    <h2>Change password</h2>
+    <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()">
+      <label for="currentPassword">Current password</label>
+      <input id="currentPassword" type="password" formControlName="currentPassword" autocomplete="current-password">
+
+      <label for="newPassword">New password</label>
+      <input id="newPassword" type="password" formControlName="newPassword" autocomplete="new-password">
+      <small *ngIf="passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.invalid">
+        Password must contain at least 8 characters.
+      </small>
+
+      <p class="error" *ngIf="passwordError()">{{ passwordError() }}</p>
+      <p class="success" *ngIf="passwordMessage()">{{ passwordMessage() }}</p>
+      <button type="submit">Change password</button>
     </form>
   </div>
 </div>

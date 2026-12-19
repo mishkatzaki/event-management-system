@@ -204,7 +204,9 @@ describe('AuthService', () => {
 
     service.updateProfile({
       fullName: updatedUser.fullName,
-      email: updatedUser.email
+      email: updatedUser.email,
+      bio: '',
+      interests: []
     }).subscribe(user => {
       expect(user).toEqual(updatedUser);
     });
@@ -214,7 +216,9 @@ describe('AuthService', () => {
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({
       fullName: 'Updated User',
-      email: 'updated@example.com'
+      email: 'updated@example.com',
+      bio: '',
+      interests: []
     });
     expect(request.request.withCredentials).toBe(true);
 

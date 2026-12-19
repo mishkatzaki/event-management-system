@@ -17,9 +17,10 @@
       </div>
     </div>
     <details class="search-options">
-      <summary>Search and date filters</summary>
+      <summary>Search, location and date filters</summary>
       <div class="search-fields">
         <label>Search<input type="search" formControlName="query" placeholder="Search by event name" autocomplete="off" /></label>
+        <label>Location<select formControlName="location"><option value="All">All locations</option><option *ngFor="let location of locations()" [value]="location">{{ location }}</option></select></label>
         <label>From<input type="date" formControlName="fromDate" /></label>
         <label>To<input type="date" formControlName="toDate" /></label>
         <button type="button" class="clear-button" (click)="clearFilters()">Clear filters</button>
@@ -42,12 +43,12 @@
 
     <div class="event-grid" *ngIf="!loading() && filteredEvents().length">
       <article class="event-card" *ngFor="let event of filteredEvents(); trackBy: trackEvent">
-        <div class="event-image" [class.workshop]="event.category === 'Workshop'" [class.meetup]="event.category === 'Meetup'" [class.music]="event.category === 'Music'"></div>
+        <div class="event-image" [class.workshop]="event.category === 'Workshop'" [class.meetup]="event.category === 'Meetup'" [class.music]="event.category === 'Music'"><img *ngIf="event.imageUrl" [src]="event.imageUrl" [alt]="event.title"></div>
         <div class="event-content">
           <p class="event-category">{{ event.category }}</p>
           <h3>{{ event.title }}</h3>
           <p class="event-meta">{{ event.startsAt | date:'d MMM y · h:mm a' }} · {{ event.location }}</p>
-          <div class="event-footer"><strong>EGP {{ event.price }}</strong><a class="view-event" [routerLink]="['/events', event.id]" [attr.aria-label]="'View event: ' + event.title">View event</a></div>
+          <div class="event-footer"><strong>From EGP {{ lowestPrice(event) }}</strong><a class="view-event" [routerLink]="['/events', event.id]" [attr.aria-label]="'View event: ' + event.title">View event</a></div>
         </div>
       </article>
     </div>
