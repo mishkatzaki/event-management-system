@@ -32,11 +32,10 @@ function validReview(rating, comment) {
   );
 }
 
-async function eventHasEnded(event) {
+function eventHasEnded(event) {
   return new Date(event.startsAt).getTime() <= Date.now();
 }
 
-// Public: get reviews for an event
 router.get('/event/:eventId', async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.eventId)) {
@@ -52,7 +51,6 @@ router.get('/event/:eventId', async (req, res, next) => {
   }
 });
 
-// Authenticated: get current user's reviews
 router.get('/mine', requireAuth, async (req, res, next) => {
   try {
     const reviews = await Review.find({ user: req.user._id })
@@ -64,7 +62,6 @@ router.get('/mine', requireAuth, async (req, res, next) => {
   }
 });
 
-// Create a review: requires a confirmed booking for an event that has ended.
 router.post('/', requireAuth, async (req, res, next) => {
   try {
     const { eventId, bookingId, rating, comment } = req.body || {};
@@ -101,7 +98,7 @@ router.post('/', requireAuth, async (req, res, next) => {
       return res.status(404).json({ message: 'Event not found' });
     }
 
-    if (!(await eventHasEnded(event))) {
+    if (!eventHasEnded(event)) {
       return res.status(400).json({
         message: 'You can review this event after it has ended'
       });
@@ -128,7 +125,6 @@ router.post('/', requireAuth, async (req, res, next) => {
   }
 });
 
-// Update own review
 router.put('/:id', requireAuth, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -163,7 +159,6 @@ router.put('/:id', requireAuth, async (req, res, next) => {
   }
 });
 
-// Delete own review
 router.delete('/:id', requireAuth, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {

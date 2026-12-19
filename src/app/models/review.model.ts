@@ -15,3 +15,9 @@ export interface ReviewInput {
   rating: number;
   comment: string;
 }
+
+export function averageRating(reviews: Review[]): number {
+  if (!reviews.length) return 0;
+  const total = reviews.reduce((sum, review) => sum + review.rating, 0);
+  return Number((total / reviews.length).toFixed(1));
+}

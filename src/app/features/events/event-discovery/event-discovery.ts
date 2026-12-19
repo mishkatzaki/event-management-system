@@ -7,7 +7,8 @@ import {
   ValidatorFn,
   Validators
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { distinctUntilChanged, map } from 'rxjs';
 import { EventService } from '../../../core/service/event.service';
 import { EventItem } from '../../../models/event.model';
 
@@ -27,6 +28,7 @@ const dateRangeValidator: ValidatorFn = control => {
 })
 export class EventDiscovery {
   private readonly fb = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
   private readonly eventService = inject(EventService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -83,13 +85,19 @@ export class EventDiscovery {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.currentFilters.set(this.filtersForm.getRawValue()));
 
-    this.loadEvents();
+    this.route.queryParamMap
+      .pipe(
+        map(query => query.get('demo') === '1'),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(demo => this.loadEvents(demo));
   }
 
-  loadEvents(): void {
+  loadEvents(demo: boolean): void {
     this.loading.set(true);
     this.eventService
-      .getEvents()
+      .getEvents(demo)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: events => {
