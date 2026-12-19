@@ -7,27 +7,12 @@ export interface EventInput {
   price: number;
 }
 
-export interface ManagedEvent extends EventInput {
+export interface EventItem extends EventInput {
   id: string;
-  currency?: string;
-  organizer?: string;
-}
-
-export interface EventItem {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  location: string;
-  date: string;
-  startTime: string;
-  price: number;
   currency: string;
   organizer: string;
-  imageUrl?: string;
-  startsAt?: string;
 }
 
-export function eventStart(event: EventItem): Date {
-  return new Date(event.startsAt ?? `${event.date} ${event.startTime}`);
+export function hasEnded(event: EventItem): boolean {
+  return new Date(event.startsAt).getTime() <= Date.now();
 }

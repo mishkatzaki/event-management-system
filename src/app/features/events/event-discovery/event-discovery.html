@@ -32,7 +32,7 @@
   <section class="events-section">
     <div class="section-header">
       <div>
-        <h2>{{ filtersForm.controls.category.value === 'All' ? 'Upcoming in Cairo' : filtersForm.controls.category.value + ' events' }}</h2>
+        <h2>{{ filtersForm.controls.category.value === 'All' ? 'All events' : filtersForm.controls.category.value + ' events' }}</h2>
       </div>
       <span class="section-rule"></span>
     </div>
@@ -42,14 +42,12 @@
 
     <div class="event-grid" *ngIf="!loading() && filteredEvents().length">
       <article class="event-card" *ngFor="let event of filteredEvents(); trackBy: trackEvent">
-        <div class="event-image" [class.workshop]="event.category === 'Workshop'" [class.meetup]="event.category === 'Meetup'" [class.music]="event.category === 'Music'">
-          <img *ngIf="event.imageUrl" [src]="event.imageUrl" [alt]="event.title" loading="lazy" (error)="hideImage($event)" />
-        </div>
+        <div class="event-image" [class.workshop]="event.category === 'Workshop'" [class.meetup]="event.category === 'Meetup'" [class.music]="event.category === 'Music'"></div>
         <div class="event-content">
           <p class="event-category">{{ event.category }}</p>
           <h3>{{ event.title }}</h3>
-          <p class="event-meta">{{ event.date | date:'d MMM y' }} · {{ event.startTime }} · {{ event.location }}</p>
-          <div class="event-footer"><strong>{{ event.price === 0 ? 'Free' : 'EGP ' + event.price }}</strong><a class="view-event" [routerLink]="['/events', event.id]" queryParamsHandling="preserve" [attr.aria-label]="'View event: ' + event.title">View event</a></div>
+          <p class="event-meta">{{ event.startsAt | date:'d MMM y · h:mm a' }} · {{ event.location }}</p>
+          <div class="event-footer"><strong>EGP {{ event.price }}</strong><a class="view-event" [routerLink]="['/events', event.id]" [attr.aria-label]="'View event: ' + event.title">View event</a></div>
         </div>
       </article>
     </div>

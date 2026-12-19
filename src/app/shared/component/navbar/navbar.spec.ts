@@ -38,10 +38,10 @@ describe('Shared navigation', () => {
     });
   });
 
-  it('keeps demo bookings reachable and highlights booking detail pages', async () => {
+  it('shows the main links and highlights booking detail pages', async () => {
     const router = TestBed.inject(Router);
 
-    await router.navigateByUrl('/bookings/example?demo=1');
+    await router.navigateByUrl('/bookings/example');
 
     const fixture = TestBed.createComponent(Navbar);
     await fixture.whenStable();
@@ -58,16 +58,10 @@ describe('Shared navigation', () => {
       'Profile'
     ]);
 
-    expect(links[2].getAttribute('href')).toBe('/bookings?demo=1');
+    expect(links[2].getAttribute('href')).toBe('/bookings');
     expect(links[2].getAttribute('aria-current')).toBe('page');
-    expect(links[0].getAttribute('href')).toBe('/events?demo=1');
+    expect(links[0].getAttribute('href')).toBe('/events');
     expect(links[4].getAttribute('href')).toBe('/profile');
-
-    fixture.componentInstance.exitDemo();
-
-    await fixture.whenStable();
-
-    expect(router.url).toBe('/events');
   });
 
   it('only exposes organizer management to organizers and preserves logout', async () => {

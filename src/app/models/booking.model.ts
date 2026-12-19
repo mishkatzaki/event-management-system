@@ -4,7 +4,6 @@ export interface TicketOption {
   id: string;
   label: string;
   quantity: number;
-  unitPrice: number;
 }
 
 export interface BookingInput {

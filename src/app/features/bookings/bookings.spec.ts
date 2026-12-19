@@ -4,7 +4,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
-import { BookingService } from '../../core/service/booking.service';
 import { Booking } from '../../models/booking.model';
 import { EventItem } from '../../models/event.model';
 import { TicketRegistration } from './ticket-registration';
@@ -16,23 +15,17 @@ describe('Member 4 booking flow', () => {
   const api = '/api';
   const user = { id: 'attendee-1', fullName: 'Test Attendee', email: 'test@example.com', role: 'Attendee' };
   const event: EventItem = { id: 'event-1', title: 'Design Futures Workshop', description: 'Workshop',
-    category: 'Workshop', date: '2027-01-14', startTime: '5:00 PM', location: 'Cairo',
+    category: 'Workshop', startsAt: '2099-01-14T15:00:00Z', location: 'Cairo',
     price: 150, currency: 'EGP', organizer: 'Eventline' };
   const booking: Booking = { id: 'booking-1', ticketId: 'EL-12345', event, ticketType: 'Pair admission',
     quantity: 2, total: 300, currency: 'EGP', attendeeEmail: user.email, status: 'Confirmed', createdAt: '2026-12-14T12:00:00Z' };
   let http: HttpTestingController;
 
   beforeEach(() => {
-    const storage = new Map<string, string>();
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => storage.get(key) ?? null,
-      setItem: (key: string, value: string) => storage.set(key, value),
-      removeItem: (key: string) => storage.delete(key)
-    });
     TestBed.configureTestingModule({ providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
   });
-  afterEach(() => { http.verify(); vi.unstubAllGlobals(); });
+  afterEach(() => http.verify());
 
   async function openRegistration() {
     const harness = await RouterTestingHarness.create();
@@ -57,7 +50,6 @@ describe('Member 4 booking flow', () => {
     const request = http.expectOne({ method: 'POST', url: `${api}/bookings` });
     expect(request.request.withCredentials).toBe(true);
     expect(request.request.body).toEqual({ eventId: event.id, ticketTypeId: 'pair', attendeeEmail: user.email, requestId: expect.any(String) });
-    expect(request.request.headers.get('Idempotency-Key')).toBe(request.request.body.requestId);
     expect(request.request.body.total).toBeUndefined();
     request.flush({ booking }, { status: 201, statusText: 'Created' });
     (await vi.waitFor(() => http.expectOne(`${api}/bookings/booking-1`))).flush({ booking });
@@ -71,15 +63,14 @@ describe('Member 4 booking flow', () => {
     const { page } = await openRegistration();
     page.confirm();
     const first = http.expectOne(`${api}/bookings`);
-    const key = first.request.headers.get('Idempotency-Key');
+    const key = first.request.body.requestId;
     first.flush({ message: 'Failed' }, { status: 500, statusText: 'Server Error' });
-    expect(page.error()).toContain('could not be confirmed');
-    expect(localStorage.getItem('eventline.demo.bookings.v1')).toBeNull();
+    expect(page.error()).toBe('Failed');
     page.confirm();
     const retry = http.expectOne(`${api}/bookings`);
-    expect(retry.request.headers.get('Idempotency-Key')).toBe(key);
-    retry.flush({}, { status: 409, statusText: 'Conflict' });
-    expect(page.error()).toContain('no longer available');
+    expect(retry.request.body.requestId).toBe(key);
+    retry.flush({}, { status: 500, statusText: 'Server Error' });
+    expect(page.error()).toContain('could not be confirmed');
   });
 
   it('protects API booking routes and returns to the event after login', async () => {
@@ -106,31 +97,20 @@ describe('Member 4 booking flow', () => {
 
   it('shows missing events without allowing a booking', async () => {
     const harness = await RouterTestingHarness.create();
-    const page = await harness.navigateByUrl('/events/missing/book?demo=1', TicketRegistration);
-    http.expectOne('/data/events.json').flush([event]);
-    page.confirm(); harness.detectChanges();
+    const navigation = harness.navigateByUrl('/events/missing/book', TicketRegistration);
+    (await vi.waitFor(() => http.expectOne(`${api}/auth/me`))).flush({ user });
+    await navigation;
+    http.expectOne(`${api}/events/missing`).flush({}, { status: 404, statusText: 'Not Found' });
+    harness.detectChanges();
     expect(harness.routeNativeElement?.textContent).toContain('Event not found');
-    http.expectNone(`${api}/bookings`);
   });
 
-  it('persists a free demo booking, avoids duplicates and reloads its details and list', async () => {
-    const service = TestBed.inject(BookingService);
-    const input = { eventId: event.id, ticketTypeId: 'general', attendeeEmail: user.email, requestId: 'retry-key' };
-    let saved!: Booking;
-    service.create(input, true).subscribe(value => saved = value);
-    http.expectOne('/data/events.json').flush([{ ...event, price: 0 }]);
-    service.create(input, true).subscribe(value => expect(value.id).toBe(saved.id));
-    http.expectOne('/data/events.json').flush([{ ...event, price: 0 }]);
-    expect(saved.total).toBe(0); expect(saved.ticketId).toMatch(/^EL-/);
-    const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl(`/bookings/${saved.id}?demo=1`, BookingConfirmation);
+  it('closes registration for events that have ended', async () => {
+    const { harness, page } = await openRegistration();
+    page.event.set({ ...event, startsAt: '2020-01-01T10:00:00Z' });
     harness.detectChanges();
-    expect(harness.routeNativeElement?.textContent).toContain(saved.ticketId);
-    expect(harness.routeNativeElement?.textContent).toContain('Free');
-    const list = await harness.navigateByUrl('/bookings?demo=1', MyBookings);
-    expect(list.bookings().length).toBe(1);
-    expect(list.bookings()[0].attendeeEmail).toBe(user.email);
-    http.expectNone(`${api}/auth/me`);
+    expect(harness.routeNativeElement?.textContent).toContain('Registration is closed');
+    expect(harness.routeNativeElement?.querySelector<HTMLButtonElement>('button[type=submit]')?.disabled).toBe(true);
   });
 
   it('lists only the signed-in users API bookings and handles empty and error states', async () => {
@@ -150,8 +130,12 @@ describe('Member 4 booking flow', () => {
 
   it('reports unavailable booking details instead of showing a false confirmation', async () => {
     const harness = await RouterTestingHarness.create();
-    const page = await harness.navigateByUrl('/bookings/missing?demo=1', BookingConfirmation);
-    expect(page.booking()).toBeUndefined(); harness.detectChanges();
+    const navigation = harness.navigateByUrl('/bookings/missing', BookingConfirmation);
+    (await vi.waitFor(() => http.expectOne(`${api}/auth/me`))).flush({ user });
+    const page = await navigation;
+    http.expectOne(`${api}/bookings/missing`).flush({}, { status: 404, statusText: 'Not Found' });
+    harness.detectChanges();
+    expect(page.booking()).toBeUndefined();
     expect(harness.routeNativeElement?.textContent).toContain('Booking unavailable');
   });
 });

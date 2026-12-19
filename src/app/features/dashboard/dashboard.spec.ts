@@ -10,7 +10,7 @@ describe('Attendee dashboard', () => {
   const booking = (id: string, offset: number) => ({
     id,
     ticketId: `TKT-${id}`,
-    event: { id, title: `Event ${id}`, date: '2027-01-14', startsAt: new Date(Date.now() + offset).toISOString() }
+    event: { id, title: `Event ${id}`, startsAt: new Date(Date.now() + offset).toISOString() }
   }) as Booking;
   const listMine = vi.fn();
 

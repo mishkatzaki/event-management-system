@@ -1,35 +1,20 @@
 # Member 3 - Event Discovery
 
-Implemented by Lojaina Ayman. This part lets visitors browse events, search by event name, filter by category and date, and open an event's details.
+Implemented by Lojaina Ayman. Visitors can browse events, search by name, filter by category and date, and open an event's details.
 
 ## Pages and files
 
 - `/events`: `src/app/features/events/event-discovery/` contains the event list, reactive filter form, validation and cards.
-- `/events/:id`: `src/app/features/events/event-detail/` contains the selected event's image, description, date, location and price.
-- `src/app/models/event.model.ts`: the public `EventItem` model is added alongside Member 2's models.
-- `src/app/core/service/event.service.ts`: `getEvents()` and `getEvent()` use Angular HttpClient. Member 2's organizer methods remain unchanged.
-- `public/data/events.json`: three sample events for a demonstration when the API cannot be reached. Images use external Unsplash URLs; internet access is needed for the photos.
+- `/events/:id`: `src/app/features/events/event-detail/` contains the description, date, location, price, ratings and reviews.
+- `src/app/models/event.model.ts`: the shared event models.
+- `src/app/core/service/event.service.ts`: `getEvents()` and `getEvent()` use Angular HttpClient.
 
-## API and integration
+## API
 
-The team backend should expose public `GET /api/events` and `GET /api/events/:id` on `http://localhost:3000`. The list can be an array or `{ "events": [...] }`; details can be an event or `{ "event": {...} }`.
+Public `GET /api/events` returns `{ "events": [...] }` and `GET /api/events/:id` returns `{ "event": {...} }`.
 
-Public events contain `id`, `title`, `description`, `category`, `location`, `date` (YYYY-MM-DD), `startTime`, `price`, `currency`, `organizer`, and optional `imageUrl`. The service also accepts Member 2's `ManagedEvent` records with an ISO `startsAt` timestamp and converts that timestamp to local date and time. Those records have no image field, so they display a plain color.
+## Check
 
-Only a network failure loads sample data. HTTP errors such as 403, 404 or 500 are not replaced with sample events. An empty API list stays empty. Organizer writes continue to require the existing authenticated API.
-
-## Angular requirements used
-
-Reactive Forms validate search length and date order. Search, category, start date and end date work together. Components use data binding, directives, DatePipe and a shared injected service. Unknown event links show an unavailable-event message.
-
-The View event link follows the Figma button style: light blue background, blue text and rounded corners. Event photos are displayed on the cards and detail page. The Register link now opens Member 4's event booking page.
-
-## Run and check
-
-1. Run `npm install`, then `npm start` from the project folder.
-2. Open `http://localhost:4200/events`.
-3. Use the category dropdown to select Workshops, Meetup, Music or another available category. All events clears the category selection. Open Search and date filters to search or enter a date range. Clear filters resets all fields. Reversed dates show validation.
-4. Open View event and return to Discover. Try an unknown event ID.
-5. Run `npm run build` and `npm test -- --watch=false`.
-
-Member 2's `/my-events`, organizer guard, management components, documentation, tests and commit history are preserved. No backend is included in this repository, so real persistence, authentication and public event endpoints must be provided by the team backend.
+1. Open `http://localhost:4200/events`.
+2. Choose a category, then open Search and date filters. Clear filters resets all fields and reversed dates show a validation message.
+3. Open View event and return to Discover. Try an unknown event ID.
